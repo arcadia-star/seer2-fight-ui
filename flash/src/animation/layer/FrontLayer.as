@@ -38,6 +38,7 @@ import utils.an.DisplayObjectUtil;
 
 public class FrontLayer extends Sprite {
     private var currentSkillEffectUrl:String;
+    private var _countDown:FightCountDownAnimation = new FightCountDownAnimation();
 
     public function playHitTips(tipIds:Vector.<int>, side:int):void {
         for (var index:int = 0; index < tipIds.length; index++) {
@@ -203,14 +204,22 @@ public class FrontLayer extends Sprite {
         })
     }
 
-    public function playCountDown(cb:Function):void {
-        var sprite:FightCountDownAnimation = new FightCountDownAnimation;
-        addChild(sprite);
-        sprite.play();
-        Utils.once(sprite, Events.ANIMATION_END, function ():void {
-            DisplayObjectUtil.removeFromParent(sprite);
+    public function playCountDown(cb:Function, seconds:int = 10):void {
+        addChild(_countDown);
+        _countDown.play(seconds, function ():void {
+            clearCountDown();
             cb();
-        })
+        });
+    }
+
+    public function showCountDown(seconds:int):void {
+        addChild(_countDown);
+        _countDown.show(seconds);
+    }
+
+    public function clearCountDown():void {
+        _countDown.stop();
+        DisplayObjectUtil.removeFromParent(_countDown);
     }
 
     public function playFightWaiting():void {

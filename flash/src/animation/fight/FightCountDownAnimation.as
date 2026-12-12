@@ -1,52 +1,62 @@
 package animation.fight {
-
-
-import animation.event.Events;
-
 import flash.display.MovieClip;
 import flash.display.Sprite;
+import flash.events.Event;
+import flash.utils.clearTimeout;
+import flash.utils.getTimer;
+import flash.utils.setTimeout;
 
 import ui.splash.UI_FightCountDown;
 
-import utils.Utils;
 import utils.an.DisplayObjectUtil;
 
 public class FightCountDownAnimation extends Sprite {
-
-
-    private var _animation:MovieClip;
+    private var _view:UI_FightCountDown = new UI_FightCountDown();
+    private var _timeout:uint;
 
     public function FightCountDownAnimation() {
-        super();
-        this.initialize();
-    }
-
-    public function initialize():void {
         DisplayObjectUtil.disableSprite(this);
-        if (this._animation == null) {
-            this._animation = new UI_FightCountDown;
+        addChild(_view);
+        addEventListener(Event.REMOVED_FROM_STAGE, function (event:Event):void { stop(); });
+    }
+
+    public function play(seconds:int, done:Function):void {
+        show(seconds);
+        var deadline:Number = getTimer() + seconds * 1000.0;
+        if (seconds == 0) {
+            done();
+        } else {
+            _timeout = setTimeout(tick, 1000);
         }
-        this._animation.x = 591;
-        this._animation.y = 291;
-        this._animation.gotoAndStop(1);
-        addChild(this._animation);
-    }
 
-    public function play():void {
-        this._animation.play();
-        Utils.onComplete(this._animation, onAnimationEnd);
-    }
-
-    public function dispose():void {
-        if (this._animation != null) {
-            this._animation.gotoAndStop(this._animation.totalFrames);
-            DisplayObjectUtil.removeFromParent(this._animation);
-            this._animation = null;
+        function tick():void {
+            var remaining:Number = deadline - getTimer();
+            if (remaining <= 0) {
+                done();
+                return;
+            }
+            var value:int = Math.ceil(remaining / 1000);
+            render(value);
+            _timeout = setTimeout(tick, remaining - (value - 1) * 1000);
         }
     }
 
-    private function onAnimationEnd():void {
-        dispatchEvent(Events.animationEnd());
+    public function show(seconds:int):void {
+        if (seconds < 0 || seconds > 99) throw new ArgumentError("Countdown accepts 0 to 99 seconds");
+        stop();
+        render(seconds);
+    }
+
+    public function stop():void {
+        clearTimeout(_timeout);
+    }
+
+    private function render(seconds:int):void {
+        var counter:MovieClip = _view.counter;
+        var twoDigits:Boolean = seconds >= 10;
+        counter.gotoAndStop(twoDigits ? "double" : "single");
+        counter.units.gotoAndStop(seconds % 10 + 1);
+        if (twoDigits) counter.tens.gotoAndStop(int(seconds / 10) + 1);
     }
 }
 }

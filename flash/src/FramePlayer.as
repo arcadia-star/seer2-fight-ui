@@ -162,8 +162,16 @@ public class FramePlayer extends Sprite {
         }
     }
 
-    public function playCountDown(next:Function):void {
-        fgLayer.playCountDown(next);
+    public function playCountDown(next:Function, seconds:int = 10):void {
+        fgLayer.playCountDown(next, seconds);
+    }
+
+    public function showCountDown(seconds:int):void {
+        fgLayer.showCountDown(seconds);
+    }
+
+    public function clearCountDown():void {
+        fgLayer.clearCountDown();
     }
 
     public function playFightWaiting():void {
@@ -171,6 +179,7 @@ public class FramePlayer extends Sprite {
     }
 
     public function clearFgLayer():void {
+        clearCountDown();
         DisplayObjectUtil.removeAllChildren(fgLayer);
     }
 
