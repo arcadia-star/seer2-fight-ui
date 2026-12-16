@@ -17,7 +17,9 @@ public class FightCountDownAnimation extends Sprite {
     public function FightCountDownAnimation() {
         DisplayObjectUtil.disableSprite(this);
         addChild(_view);
-        addEventListener(Event.REMOVED_FROM_STAGE, function (event:Event):void { stop(); });
+        addEventListener(Event.REMOVED_FROM_STAGE, function (event:Event):void {
+            stop();
+        });
     }
 
     public function play(seconds:int, done:Function):void {

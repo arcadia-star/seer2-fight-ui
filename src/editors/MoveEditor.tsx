@@ -45,6 +45,14 @@ const categoryOptions = [
 ];
 
 export function MoveEditor({ value, onChange }: MoveEditorProps) {
+    const totalDamage = value.hits.flatMap((hit) => hit.damages).reduce((sum, amount) => sum + amount, 0);
+
+    const updateDamage = (point: number, segment: number, amount: number) => {
+        const hits = structuredClone(value.hits);
+        hits[point].damages[segment] = amount;
+        onChange({ ...value, hits });
+    };
+
     return (
         <Card className="w-full">
             <CardHeader className="py-3">
@@ -111,17 +119,8 @@ export function MoveEditor({ value, onChange }: MoveEditorProps) {
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1.5">
-                        <Label>伤害 (damage)</Label>
-                        <Input
-                            type="number"
-                            value={value.damage}
-                            onChange={(e) =>
-                                onChange({
-                                    ...value,
-                                    damage: Number(e.target.value) || 0,
-                                })
-                            }
-                        />
+                        <Label>总伤害</Label>
+                        <Input readOnly value={totalDamage} />
                     </div>
                     <div className="space-y-1.5">
                         <Label>暴击 (critical)</Label>
@@ -137,6 +136,23 @@ export function MoveEditor({ value, onChange }: MoveEditorProps) {
                         />
                     </div>
                 </div>
+                {value.hits.map(({ frame, damages }, point) => (
+                    <div key={frame} className="space-y-1.5">
+                        <Label>{frame === 0 ? '原生命中' : '第 ' + frame + ' 帧'} · 分段伤害</Label>
+                        <div className="grid grid-cols-3 gap-2">
+                            {damages.map((amount, segment) => (
+                                <Input
+                                    key={segment}
+                                    type="number"
+                                    min={0}
+                                    aria-label={'第 ' + (point + 1) + ' 个打击点，第 ' + (segment + 1) + ' 段伤害'}
+                                    value={amount}
+                                    onChange={(e) => updateDamage(point, segment, Number(e.target.value))}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                ))}
                 <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1.5">
                         <Label>miss</Label>

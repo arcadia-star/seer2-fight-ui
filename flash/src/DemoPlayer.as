@@ -129,38 +129,60 @@ public class DemoPlayer extends Sprite {
                     moveData.side = 1;
                     moveData.skill = skill.name;
                     moveData.category = skill.category.replace("_", "");
-                    moveData.damage = 9999;
                     moveData.critical = Math.random() > 0.5 ? 1 : 0;
                     moveData.miss = Math.random() > 0.9 ? 1 : 0;
+                    moveData.hits = [{frame:0, damages:[moveData.category === "属性" ? 0 : 100]}];
                     moveData.rate = Math.random() > 0.5 ? 200 : 100;
                     moveData.soundUrl = "http://seer2.61.com/res/skill/sound/12_3_002.mp3";
                     moveData.effectUrl = "http://seer2.61.com/res/skill/effect/12_1_003.swf";
                     if (master.ext && master.ext.monster === 1000) {
                         if (moveData.category === "物理") {
-                            moveData.hits = Vector.<int>([27, 37, 46, 55]);
+                            moveData.hits = [
+                                {frame:27, damages:[9, 11]},
+                                {frame:37, damages:[25]},
+                                {frame:46, damages:[25]},
+                                {frame:55, damages:[30]}
+                            ];
                         }
                         if (moveData.category === "属性") {
-                            moveData.hits = Vector.<int>([47]);
+                            moveData.hits = [{frame:47, damages:[0]}];
                         }
                         if (moveData.category === "特殊") {
-                            moveData.hits = Vector.<int>([42, 46, 50, 54, 58]);
+                            moveData.hits = [
+                                {frame:42, damages:[16]},
+                                {frame:46, damages:[17]},
+                                {frame:50, damages:[18]},
+                                {frame:54, damages:[19]},
+                                {frame:58, damages:[30]}
+                            ];
                         }
                         if (moveData.category === "必杀") {
-                            moveData.hits = Vector.<int>([135, 151, 160, 169, 178, 211, 289]);
+                            moveData.hits = [
+                                {frame:135, damages:[8]},
+                                {frame:151, damages:[9]},
+                                {frame:160, damages:[10]},
+                                {frame:169, damages:[11]},
+                                {frame:178, damages:[12]},
+                                {frame:211, damages:[15]},
+                                {frame:289, damages:[16, 19]}
+                            ];
                         }
                     }
 
+                    if (moveData.miss) {
+                        moveData.hits = [{frame:moveData.hits[0].frame, damages:[0]}];
+                    }
                     frameClear();
                     frame.move = moveData;
-                    frame.data.right.master.hp -= 100;
+                    frame.data.right.master.hp = Math.max(0, frame.data.right.master.hp - frame.move.totalDamage());
                     frame.data.right.master.anger += 20;
                     var frameData:FrameData = FrameData.clone(frame);
                     frameData.logs = new Vector.<String>();
                     frameData.logs.push("<font color=\'#ffffff\'>[" + frame.data.round + "]</font><font color=\'#00ffff\'>" + frame.data.left.master.name + "</font><font color=\'#ffffff\'>使用技能</font><font color=\'#ffff00\'>" + skill.name + "</font>");
                     framePlayer.playFrame(frameData, function ():void {
                         frame.move.side = 2;
-                        frame.move.hits = null;
-                        frame.data.left.master.hp -= 100;
+                        frame.move.hits = [{frame:0, damages:[frame.move.totalDamage()]}];
+                        frame.data.left.master.hp = Math.max(0, frame.data.left.master.hp - frame.move.totalDamage());
                         frame.data.left.master.anger += 20;
                         var frameData:FrameData = FrameData.clone(frame);
                         frameData.logs = new Vector.<String>();
