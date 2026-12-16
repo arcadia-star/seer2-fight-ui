@@ -168,6 +168,23 @@ export function FramesEditor() {
                 throw new Error('Invalid Frames JSON');
             }
             const importedFrames = parsed.frames != null && Array.isArray(parsed.frames) ? parsed.frames : [];
+            // 旧录像只在导入时迁移；编辑、播放和导出都只保留 hits。
+            for (const frame of importedFrames) {
+                if (!('move' in frame) || !frame.move) continue;
+                const { damage, hitDamages, ...move } = frame.move as MoveFrame['move'] & {
+                    damage?: number;
+                    hitDamages?: [number, ...number[]];
+                };
+                const points = move.hits;
+                if (!points?.length || typeof points[0] === 'number') {
+                    if (points?.length > 1) throw new Error('多打击点需要分别提供伤害');
+                    const at = points?.length ? Math.max(1, Number(points[0])) : 0;
+                    if (hitDamages?.length) move.hits = [{ frame: at, damages: hitDamages }];
+                    else if (damage != null) move.hits = [{ frame: at, damages: [damage] }];
+                    else throw new Error('打击点缺少伤害');
+                }
+                frame.move = move;
+            }
             setData({
                 ...parsed,
                 frames: importedFrames,

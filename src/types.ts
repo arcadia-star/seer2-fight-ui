@@ -133,13 +133,13 @@ export type Move = {
     side: FightSide;
     skill: String;
     category: MoveCategory;
-    damage: int;
     critical: int;
     miss: int;
     rate: int;
     soundUrl: String;
     effectUrl: String;
-    hits?: int[]; // 模型动画中需要显示受击反馈的帧序号。
+    // 按模型帧升序；单点可用 frame: 0 监听原生 hit。每个点独立连击。
+    hits: { frame: int; damages: [int, ...int[]] }[];
     hitTipIds?: int[] | null; // 首次命中时按顺序播放的提示素材。
 };
 export type Change = {

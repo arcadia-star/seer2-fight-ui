@@ -54,7 +54,7 @@ const defaultMove = (): Move => ({
     side: 1,
     skill: '',
     category: MoveCategory.Physical,
-    damage: 0,
+    hits: [{ frame: 0, damages: [0] }],
     critical: 0,
     miss: 0,
     rate: 0,
