@@ -112,56 +112,74 @@ import utils.Utils;
 class CacheUtils0 {
 
     private static const waiting:Array = [];
+    private static const inFlight:Object = {};
+    private static const inFlightSounds:Object = {};
     private static var loading:int = 0;
 
     private static function loadResourceNext():void {
-        var next:* = waiting.shift();
-        if (next) {
-            loadResource(next.url, next.cb, next.onError);
+        while (waiting.length > 0 && loading <= 6) {
+            var next:* = waiting.shift();
+            if (next && inFlight[next.url]) {
+                startResourceLoad(next.url, next.maxTimeout);
+                return;
+            }
         }
     }
 
     /**
-     * 指定时间内未触发加载时快速失败
+     * 指定时间内未触发加载时快速失败；相同 URL 的并发请求合并为单次加载。
      */
     public static function loadResource(url:String, cb:Function, onError:Function = null, max:int = 6, maxTimeout:uint = 3000):void {
-        if (loading > max) {
-            waiting.push({url: url, cb: cb, onError: onError});
+        var listeners:Array = inFlight[url] as Array;
+        if (listeners) {
+            listeners.push({cb: cb, onError: onError});
             return;
         }
+        inFlight[url] = [{cb: cb, onError: onError}];
+        if (loading > max) {
+            waiting.push({url: url, maxTimeout: maxTimeout});
+            return;
+        }
+        startResourceLoad(url, maxTimeout);
+    }
+
+    private static function startResourceLoad(url:String, maxTimeout:uint):void {
         loading++;
         var flag:Boolean = false;
 
-        function next():void {
+        function finish(loaderInfo:LoaderInfo, errorEvent:Event):void {
             if (flag) {
                 return;
             }
             flag = true;
             loading--;
-            Utils.async(loadResourceNext);
             clearTimeout(timeout);
+            var listeners:Array = inFlight[url] as Array;
+            delete inFlight[url];
+            Utils.async(loadResourceNext);
+            if (!listeners) {
+                return;
+            }
+            for each (var item:Object in listeners) {
+                if (loaderInfo) {
+                    if (item.cb != null) item.cb(loaderInfo);
+                } else if (item.onError != null) {
+                    item.onError(errorEvent);
+                }
+            }
         }
 
         var loader:Loader = Utils.load(proxyHttp2Https(url), function (loaderInfo:LoaderInfo):void {
-            if (flag) {
-                return;
-            }
-            next();
-            cb(loaderInfo);
+            finish(loaderInfo, null);
         }, function (event:Event):void {
-            if (flag) {
-                return;
-            }
-            next();
-            onError(event);
+            finish(null, event);
         });
         var timeout:uint = setTimeout(function ():void {
             if (flag) {
                 return;
             }
             if (!loader.contentLoaderInfo.bytesLoaded) {
-                next();
-                onError(new Event("timeout"))
+                finish(null, new Event("timeout"));
             }
         }, maxTimeout);
     }
@@ -231,10 +249,26 @@ class CacheUtils0 {
             cb(exist);
             return;
         }
+        var pending:Array = inFlightSounds[url] as Array;
+        if (pending) {
+            pending.push({cb: cb, onError: onError});
+            return;
+        }
+        inFlightSounds[url] = [{cb: cb, onError: onError}];
         Utils.loadSound(proxyHttp2Https(url), function (sound:Sound):void {
             SOUND_CACHE.put(url, sound);
-            cb(sound);
-        }, onError);
+            var list:Array = inFlightSounds[url] as Array;
+            delete inFlightSounds[url];
+            for each (var item:Object in list) {
+                if (item.cb != null) item.cb(sound);
+            }
+        }, function (error:Event):void {
+            var list:Array = inFlightSounds[url] as Array;
+            delete inFlightSounds[url];
+            for each (var item:Object in list) {
+                if (item.onError != null) item.onError(error);
+            }
+        });
     }
 
 
