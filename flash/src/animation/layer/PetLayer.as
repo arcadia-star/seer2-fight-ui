@@ -89,7 +89,8 @@ public class PetLayer extends Sprite {
 
         var first:Boolean = true;
         var pending:int = 2;
-        var hurtListener:Function;
+        var cancelHurt:Function;
+        var moveVersion:int = _version;
 
         setChildIndex(defender.pet, numChildren - 2);
         setChildIndex(attacker.pet, numChildren - 1);
@@ -112,11 +113,13 @@ public class PetLayer extends Sprite {
 
             showDamage(move, defender.side, damage);
             if (first) playImpact(move, label, source.maxHp);
-            if (hurtListener != null) defender.pet.removeEventListener(Event.ENTER_FRAME, hurtListener);
-            updateStatus(defender.pet, moreInPoint ? FighterActionType.UNDER_ATK : hurtLabel(move));
-            if (!first) MovieClip(defender.pet.getChildAt(0)).gotoAndPlay(1);
+            if (cancelHurt != null) cancelHurt();
+            var hurt:String = moreInPoint ? FighterActionType.UNDER_ATK : hurtLabel(move);
+            if (!Utils.hasLabel(defender.pet, hurt)) hurt = FighterActionType.UNDER_ATK;
             first = false;
-            hurtListener = moreInPoint ? null : onActionEnd(defender.pet, finishHurt);
+            cancelHurt = HurtPlayback.start(defender.pet, hurt, function ():Boolean {
+                return moveVersion === _version;
+            }, moreInPoint ? null : finishHurt);
         }
 
         function finishHurt():void {
@@ -379,7 +382,8 @@ public class PetLayer extends Sprite {
         if (pose) {
             updateStatus(pet, pose);
         } else {
-            MovieClip(pet.getChildAt(0)).stop();
+            var action:MovieClip = pet.numChildren > 0 ? pet.getChildAt(0) as MovieClip : null;
+            if (action) action.stop();
         }
     }
 
