@@ -29,6 +29,10 @@ public class ImgPet extends MovieClip {
         addChild(PetFallback.showPetFrames(_origin));
     }
 
+    override public function get currentFrameLabel():String {
+        return _origin.currentFrameLabel;
+    }
+
     override public function get currentLabels():Array {
         return _origin.currentLabels;
     }

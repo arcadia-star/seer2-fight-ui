@@ -12,7 +12,7 @@ import data.pet.EndData;
 import data.pet.FrameData;
 
 import flash.display.Sprite;
-import flash.events.ErrorEvent;
+import flash.events.TextEvent;
 import flash.events.Event;
 import flash.system.System;
 import flash.text.TextField;
@@ -32,6 +32,7 @@ public class FramePlayer extends Sprite {
 
     private var _version:int;
     private var _inputEnabled:Boolean = true;
+    private var _warnings:Object = {};
 
     public function FramePlayer() {
         this.bgLayer = new BackLayer();
@@ -40,9 +41,8 @@ public class FramePlayer extends Sprite {
         this.fgLayer = new FrontLayer();
         this.faceLayer = new FaceLayer();
         this.soundLayer = new SoundLayer();
-        soundLayer.addEventListener(ErrorEvent.ERROR, function (error:ErrorEvent):void {
-            dispatchEvent(error.clone());
-        });
+        addEventListener(Events.RESOURCE_WARNING, onResourceWarning);
+        soundLayer.addEventListener(Events.RESOURCE_WARNING, dispatchEvent);
 
         addChild(bgLayer);
         addChild(petLayer);
@@ -53,9 +53,23 @@ public class FramePlayer extends Sprite {
         petLayer.fgLayer = fgLayer;
         petLayer.soundLayer = soundLayer;
 
-        addEventListener(Event.REMOVED_FROM_STAGE, function (e:Event):void {
-            soundLayer.clearMapSound();
-        });
+        addEventListener(Event.REMOVED_FROM_STAGE, removed);
+    }
+
+    private function onResourceWarning(event:TextEvent):void {
+        // 同一个资源可能同时出现在头像、胶囊、状态栏。相同提示每场只记一次。
+        if (_warnings[event.text]) return;
+        _warnings[event.text] = true;
+        uiLayer.appendLogs(new <String>["<font color='#FFB347'>[警告] " + event.text + "</font>"]);
+    }
+
+    private function removed(event:Event):void {
+        ++_version;
+        faceLayer.cancelStart();
+        petLayer.cancelLoads();
+        bgLayer.initData(null);
+        fgLayer.cancelEffect();
+        soundLayer.clearSounds();
     }
 
     public function playFrameJson(frame:Object, next:Function):void {
@@ -88,10 +102,12 @@ public class FramePlayer extends Sprite {
             function updateUi():void {
                 if (flag) return;
                 flag = true;
-                bgLayer.initData(frame.data.mapSwf);
+                if (!frame.start) {
+                    bgLayer.initData(frame.data.mapSwf);
+                    var smooth:int = frame.smooth > 0 ? frame.smooth : (frame.move ? FrameData.SMOOTH_TRUE : FrameData.SMOOTH_FALSE);
+                    uiLayer.initData(frame.data, smooth);
+                }
                 soundLayer.playMapSound(frame.data.mapSound);
-                var smooth:int = frame.smooth > 0 ? frame.smooth : (frame.move ? FrameData.SMOOTH_TRUE : FrameData.SMOOTH_FALSE);
-                uiLayer.initData(frame.data, smooth);
                 if (frame.hpChanges) {
                     for each (var change:Object in frame.hpChanges) {
                         if (change.kind === "Heal") fgLayer.playHPIncrease(change.side, change.change);
@@ -131,15 +147,16 @@ public class FramePlayer extends Sprite {
                 next();
             }, frame.sleep);
         } else if (frame.start) {
-            //提前加载地图，提高播放流畅度
-            bgLayer.initData(frame.data.mapSwf);
-            uiLayer.initData(frame.data, 0);
+            _warnings = {};
             faceLayer.playStart(frame, function ():void {
                 if (!checkVersion(version)) {
                     return;
                 }
                 loadFrame(next);
             });
+            if (!checkVersion(version)) return;
+            bgLayer.initData(frame.data.mapSwf);
+            uiLayer.initData(frame.data, 0);
         } else if (frame.end) {
             loadFrame(function ():void {
                 if (!checkVersion(version)) {

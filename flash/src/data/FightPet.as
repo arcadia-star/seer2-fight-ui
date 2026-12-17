@@ -4,13 +4,11 @@ import data.location.FighterLocation;
 import enums.FightPosition;
 import enums.FightSide;
 
-import flash.display.MovieClip;
+import animation.pet.PetModel;
 
 import ui.PetFallback;
 
 public class FightPet {
-    public static const UNREACHABLE_URL:String = "unreachable";
-
     public var side:int;
     public var position:int;
     public var depth:int;
@@ -20,8 +18,7 @@ public class FightPet {
     public var scaleX:Number;
     public var scaleY:Number;
 
-    public var url:String;
-    public var pet:MovieClip;
+    public var model:PetModel;
 
     public static function build(side:int, position:int):FightPet {
         var fighter:FightPet = new FightPet();
@@ -38,9 +35,8 @@ public class FightPet {
         fighter.y = location.targetY;
         fighter.scaleX = location.targetScaleX;
         fighter.scaleY = location.targetScaleY;
-        fighter.url = UNREACHABLE_URL;
-        fighter.pet = new PetFallback;
-        fighter.pet.visible = false;
+        fighter.model = new PetModel(null, new PetFallback());
+        fighter.model.clip.visible = false;
         return fighter;
     }
 }

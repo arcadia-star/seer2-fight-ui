@@ -1,8 +1,11 @@
 package animation.common {
 
+import animation.event.Events;
+import flash.events.ErrorEvent;
 import flash.display.DisplayObject;
 import flash.display.MovieClip;
 import flash.display.Sprite;
+import flash.events.Event;
 
 import ui.IconFallback;
 
@@ -18,39 +21,60 @@ public class IconDisplay extends Sprite {
     protected var _scaleX:Number;
     protected var _scaleY:Number;
     private var _useScale:Boolean = false;
+    private var _cancel:Function;
 
     public function IconDisplay() {
         mouseChildren = false;
+        addEventListener(Event.REMOVED_FROM_STAGE, removed);
+        addEventListener(Event.ADDED_TO_STAGE, added);
+    }
+
+    private function removed(event:Event):void {
+        if (_cancel != null) {
+            _cancel();
+            _cancel = null;
+        }
+    }
+
+    private function added(event:Event):void {
+        if (_url && !_icon && _cancel == null) loadIcon(_url);
+    }
+
+    public function get loading():Boolean {
+        return _cancel != null;
     }
 
     public function initData(url:String):void {
         if (url === _url) {
             return
         }
-        if (!url) {
-            DisplayObjectUtil.removeFromParent(_icon);
-            _url = url;
-            _icon = null;
-            return;
-        }
+        if (_cancel != null) _cancel();
+        _cancel = null;
+        DisplayObjectUtil.removeFromParent(_icon);
+        _icon = null;
         _url = url;
-        CacheUtils.loadItem(url, function (obj:DisplayObject):void {
-            if (_url === url) {
-                DisplayObjectUtil.removeFromParent(_icon);
-                _icon = mayWrapIcon(url, obj);
-                if (_useScale) {
-                    if (!isNaN(_scaleX)) {
-                        _icon.scaleX = _scaleX;
-                        _icon.scaleY = _scaleY;
-                    }
-                } else {
-                    if (!isNaN(_maxWidth)) {
-                        DisplayObjectUtil.setSize(_icon, _maxWidth, _maxHeight);
-                    }
-                }
-                addChild(_icon);
-            }
-        })
+        if (url) loadIcon(url);
+    }
+
+    private function loadIcon(url:String):void {
+        _cancel = CacheUtils.loadItem(url, function(obj:DisplayObject):void {
+            showIcon(mayWrapIcon(url, obj));
+        }, function(error:ErrorEvent):void {
+            showIcon(new IconFallback());
+            dispatchEvent(Events.resourceWarning("图标加载失败，使用默认图标", error));
+        });
+    }
+
+    private function showIcon(obj:DisplayObject):void {
+        _cancel = null;
+        _icon = obj;
+        if (_useScale) {
+            if (!isNaN(_scaleX)) _icon.scaleX = _scaleX;
+            if (!isNaN(_scaleY)) _icon.scaleY = _scaleY;
+        } else if (!isNaN(_maxWidth)) {
+            DisplayObjectUtil.setSize(_icon, _maxWidth, _maxHeight);
+        }
+        addChild(_icon);
     }
 
     public function setSize(param1:Number):void {
@@ -85,10 +109,6 @@ public class IconDisplay extends Sprite {
     }
 
     private static function mayWrapIcon(url:String, obj:DisplayObject):DisplayObject {
-        if (obj is IconFallback) {
-            return obj;
-        }
-
         if (url.indexOf("res/pet/icon/") !== -1) {
             return new CroppedMovieClip(obj as MovieClip, 54, 54);
         }

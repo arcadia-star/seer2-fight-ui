@@ -2,6 +2,8 @@ package data.pet {
 public class StartData {
     public var urls:Vector.<String>;
     public var tips:Vector.<String>;
+    // 只属于本次入场，避免首发预热失败后立即请求同一地址。
+    public var missingPets:Object;
 
     public static function from(obj:Object):StartData {
         if (!obj) {

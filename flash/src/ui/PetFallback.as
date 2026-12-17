@@ -15,8 +15,10 @@ public class PetFallback extends MovieClip {
         addChild(_origin);
 
         addHitEvent(_origin);
+    }
 
-        addChild(showPetFrames(_origin));
+    override public function get currentFrameLabel():String {
+        return _origin.currentFrameLabel;
     }
 
     override public function get currentLabels():Array {
