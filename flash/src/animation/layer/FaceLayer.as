@@ -1,13 +1,15 @@
 package animation.layer {
+import animation.event.Events;
 import animation.loading.ArenaLoadingBar;
 import animation.loading.FighterRevenuePanel;
 
 import data.pet.FrameData;
+import data.pet.PetData;
 
 import flash.display.Shape;
 import flash.display.Sprite;
 import flash.events.Event;
-import flash.utils.setTimeout;
+import flash.events.ErrorEvent;
 
 import ui.end.UI_ScreenCover;
 
@@ -19,72 +21,64 @@ public class FaceLayer extends Sprite {
 
     private var _loadingBar:ArenaLoadingBar;
 
-    private var _version:int;
+    private const _preloads:Array = [];
 
     public function playStart(frame:FrameData, cb:Function):void {
-        _version++;
-        var version:int = _version;
-
-        //重复播放时，丢弃上次的动画，然后重新加载新的动画
-        removeLoadingBar();
-        _loadingBar = new ArenaLoadingBar();
-        _loadingBar.initData(frame.data.left, frame.data.right, frame.start.tips);
-        addChild(_loadingBar);
-
-        //加载完成后，回调上游
-        Utils.once(_loadingBar, Event.CLOSE, function ():void {
-            if (!checkVersion(version)) {
-                return;
-            }
+        cancelStart();
+        var bar:ArenaLoadingBar = new ArenaLoadingBar();
+        _loadingBar = bar;
+        addChild(bar);
+        Utils.once(bar, Event.CLOSE, function():void {
+            if (bar !== _loadingBar) return;
             removeLoadingBar();
             cb();
         });
 
-        //预加载url资源
-        var loadUrls:Vector.<String> = frame.start.urls;
-        var loadTasks:Array = [];
-        for each (var url:String in loadUrls) {
-            loadTasks.push(createLoadTask(url));
-        }
-        var loadedCount:int = 0;
-
-        function createLoadTask(url:String):Function {
-            return function (cb:Function):void {
-                function ready():void {
-                    loadedCount++;
-                    //最多99，100由最终函数完成
-                    updateProgress(Math.min(100 * loadedCount / loadUrls.length, 99));
-                    cb();
-                }
-
-                if (url.indexOf("res/pet/fight/") != -1) {
-                    CacheUtils.loadPet(url, function (pet:*):void {
-                        ready()
-                    }, 20000);
-                } else {
-                    ready();
-                }
-            };
-        }
-
-        Utils.promiseAll(loadTasks, function ():void {
-            updateProgress(100);
-        }, 20000);//加载界面最多等待20秒，太多了体验不是很好
-
-        function updateProgress(progress:int):void {
-            readyProgress = Math.max(progress, readyProgress);
-            if (ready && _loadingBar) {
-                _loadingBar.updateProgress(progress);
+        frame.start.missingPets = {};
+        var active:Array = [];
+        var seen:Object = {};
+        for each (var pet:PetData in frame.data.activePets) {
+            if (pet && !seen[pet.petSwf]) {
+                seen[pet.petSwf] = true;
+                active.push(pet.petSwf);
             }
         }
+        var remaining:int = active.length;
+        function ready():void {
+            if (bar !== _loadingBar) return;
+            if (--remaining == 0) bar.finish();
+            else bar.updateProgress(int(100 * (active.length - remaining) / active.length));
+        }
+        function preload(url:String):void {
+            var cancel:Function = CacheUtils.preloadPet(url, ready, function(error:ErrorEvent):void {
+                if (bar !== _loadingBar) return;
+                frame.start.missingPets[url] = true;
+                dispatchEvent(Events.resourceWarning("首发精灵加载失败，使用默认精灵", error));
+                ready();
+            }, CacheUtils.ACTIVE);
+            if (cancel != null) _preloads.push(cancel);
+        }
+        for each (var url:String in active) preload(url);
+        if (!active.length) bar.finish();
+        bar.initData(frame.data.left, frame.data.right, frame.start.tips);
 
-        //动画连续性，必须等待2.5s
-        var ready:Boolean = false;
-        var readyProgress:int = 0;
-        setTimeout(function ():void {
-            ready = true;
-            updateProgress(readyProgress);
-        }, 2500);
+        // 候补只预热。换上场时 loadPet 会提高同一下载的优先级。
+        for each (url in frame.start.urls) {
+            if (!url || seen[url]) continue;
+            seen[url] = true;
+            var cancel:Function = CacheUtils.preloadPet(url, null, backgroundError, CacheUtils.BACKGROUND);
+            if (cancel != null) _preloads.push(cancel);
+        }
+    }
+
+    private function backgroundError(e:ErrorEvent):void {
+        dispatchEvent(Events.resourceWarning("候补精灵预加载失败", e));
+    }
+
+    public function cancelStart():void {
+        removeLoadingBar();
+        for each (var cancel:Function in _preloads) cancel();
+        _preloads.length = 0;
     }
 
     public function playEnd(side:int, cb:Function):void {
@@ -111,14 +105,11 @@ public class FaceLayer extends Sprite {
         });
     }
 
-    private function checkVersion(version:int):Boolean {
-        return this._version === version;
-    }
-
     private function removeLoadingBar():void {
         if (_loadingBar) {
-            _loadingBar.dispose();
+            var bar:ArenaLoadingBar = _loadingBar;
             _loadingBar = null;
+            bar.dispose();
         }
     }
 }

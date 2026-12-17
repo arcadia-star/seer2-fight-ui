@@ -29,6 +29,8 @@ import enums.SkillTypeRelation;
 import flash.display.MovieClip;
 import flash.display.Sprite;
 import flash.events.Event;
+import flash.events.ErrorEvent;
+import ui.SkillEffect0;
 
 import ui.splash.UI_FightPresent;
 
@@ -37,7 +39,7 @@ import utils.Utils;
 import utils.an.DisplayObjectUtil;
 
 public class FrontLayer extends Sprite {
-    private var currentSkillEffectUrl:String;
+    private var _cancelEffect:Function;
     private var _countDown:FightCountDownAnimation = new FightCountDownAnimation();
 
     public function playHitTips(tipIds:Vector.<int>, side:int):void {
@@ -231,15 +233,20 @@ public class FrontLayer extends Sprite {
         })
     }
 
+    public function cancelEffect():void {
+        if (_cancelEffect != null) _cancelEffect();
+        _cancelEffect = null;
+    }
+
     public function playSkillEffect(url:String, side:int):void {
-        if (!url) {
-            return;
-        }
-        currentSkillEffectUrl = url;
-        CacheUtils.loadEffect(url, function (sprite:MovieClip):void {
-            if (currentSkillEffectUrl !== url) {
-                return
-            }
+        cancelEffect();
+        if (!url) return;
+        _cancelEffect = CacheUtils.loadEffect(url, play, function(error:ErrorEvent):void {
+            play(new SkillEffect0());
+            dispatchEvent(Events.resourceWarning("技能特效加载失败，使用默认特效", error));
+        });
+        function play(sprite:MovieClip):void {
+            _cancelEffect = null;
             addChild(sprite);
             sprite.gotoAndPlay(1);
             var location:FighterLocation = FighterLocation.build(side, 1);
@@ -250,8 +257,8 @@ public class FrontLayer extends Sprite {
             }
             Utils.onComplete(sprite, function ():void {
                 DisplayObjectUtil.removeFromParent(sprite);
-            })
-        })
+            });
+        }
     }
 
     public function playCatchHit():void {

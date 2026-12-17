@@ -1,7 +1,16 @@
 package animation.event {
 import flash.events.Event;
+import flash.events.ErrorEvent;
+import flash.events.TextEvent;
 
 public class Events {
+    public static const RESOURCE_WARNING:String = "resourceWarning";
+
+    public static function resourceWarning(message:String, error:ErrorEvent):TextEvent {
+        trace("[FramePlayer] " + message + " " + error.text);
+        return new TextEvent(RESOURCE_WARNING, true, false, message);
+    }
+
     public static const ALERT_END:String = "alertEnd";
     public static const ANIMATION_END:String = "animationEnd";
     public static const BTN_MORPH_CLICK:String = "btnMorphClick";

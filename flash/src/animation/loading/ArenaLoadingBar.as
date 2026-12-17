@@ -5,11 +5,10 @@ import animation.common.PetIconDisplay;
 import data.pet.PetData;
 import data.pet.TeamData;
 
+import flash.display.Bitmap;
 import flash.display.MovieClip;
-import flash.display.Shape;
 import flash.display.Sprite;
 import flash.events.Event;
-import flash.filters.BlurFilter;
 import flash.text.TextField;
 import flash.text.TextFormat;
 import flash.utils.clearInterval;
@@ -20,51 +19,20 @@ import ui.splash.UI_FightLoading_An;
 
 import utils.NumberUtil;
 import utils.an.DisplayObjectUtil;
+import utils.an.DisplayUtil;
 
 public class ArenaLoadingBar extends Sprite {
 
 
-    private var _isLoaded:Boolean;
+    private var _resourcesReady:Boolean;
 
     private var _loadingBar:MovieClip;
 
     private var _digitalVec:Vector.<MovieClip>;
 
-    private var _infoHolder:MovieClip;
+    private var _animation:UI_FightLoading_An;
 
-    private var _animation:MovieClip;
-
-    private var _leftFighterNameTxt:TextField;
-
-    private var _leftLevelTxt:TextField;
-
-    private var _leftIconDisplayer:PetIconDisplay;
-
-    private var _leftPetTypeIcon:IconDisplay;
-
-    private var _leftIconHolder:MovieClip;
-
-    private var _rightFighterNameTxt:TextField;
-
-    private var _rightLevelTxt:TextField;
-
-    private var _rightIconDisplayer:PetIconDisplay;
-
-    private var _rightPetTypeIcon:IconDisplay;
-
-    private var _rightIconHolder:MovieClip;
-
-    private var _lHolder:MovieClip;
-
-    private var _leftSubIconHolder:MovieClip;
-
-    private var _leftSubIconDisplayer:IconDisplay;
-
-    private var _rHolder:MovieClip;
-
-    private var _rightSubIconHolder:MovieClip;
-
-    private var _rightSubIconDisplayer:IconDisplay;
+    private const _portraits:Vector.<IconDisplay> = new Vector.<IconDisplay>();
 
     private var _TipTxt:TextField;
 
@@ -81,9 +49,8 @@ public class ArenaLoadingBar extends Sprite {
     }
 
     public function initData(left:TeamData, right:TeamData, tips:Vector.<String>):void {
-        this.setLeftFighterInfo(left.master, left.slave ? left.slave : null);
-        this.setRightFighterInfo(right.master, right.slave ? right.slave : null);
-        this.setFightPress(left.master, left.slave ? left.slave : null, right.master, right.slave ? right.slave : null);
+        setFighterInfo(_animation.leftFighterFrame, left);
+        setFighterInfo(_animation.rightFighterFrame, right);
         this._tipList = tips;
         this._curIndex = -1;
         this.updateTip();
@@ -91,7 +58,6 @@ public class ArenaLoadingBar extends Sprite {
 
     private function initialize():void {
         DisplayObjectUtil.disableSprite(this);
-        this._isLoaded = false;
         this.createChildren();
         this.addAnimationEventListener();
     }
@@ -102,21 +68,7 @@ public class ArenaLoadingBar extends Sprite {
         this._animation.x = 116;
         this._animation.y = 56;
         this._loadingBar.addChildAt(this._animation, 1);
-        this._infoHolder = this._loadingBar["fighterInfoHolder"];
-        this._infoHolder.visible = false;
         this._digitalVec = Vector.<MovieClip>([this._loadingBar["digital0"], this._loadingBar["digital1"], this._loadingBar["digital2"]]);
-        this._leftFighterNameTxt = this._infoHolder["leftNameTxt"];
-        this._rightFighterNameTxt = this._infoHolder["rightNameTxt"];
-        this._leftLevelTxt = this._infoHolder["leftLevelTxt"];
-        this._rightLevelTxt = this._infoHolder["rightLevelTxt"];
-        this._leftIconHolder = this._infoHolder["leftIconHolder"];
-        this._rightSubIconHolder = this._infoHolder["rightSubIconHolder"];
-        this._rightIconHolder = this._infoHolder["rightIconHolder"];
-        this._leftSubIconHolder = this._infoHolder["leftSubIconHolder"];
-        this._rightIconHolder.scaleX = -1;
-        this._rightSubIconHolder.scaleX = -1;
-        this._lHolder = this._infoHolder["lHolder"];
-        this._rHolder = this._infoHolder["rHolder"];
         this.addChild(this._loadingBar);
         this.updateDigitalVec(this._digitalVec, 0);
         this._TipTxt = new TextField();
@@ -169,86 +121,65 @@ public class ArenaLoadingBar extends Sprite {
         }
     }
 
-    private function setLeftFighterInfo(param1:PetData, param2:PetData):void {
-        this._leftFighterNameTxt.text = param1.name;
-        this._leftLevelTxt.text = param1.level.toString();
-        if (this._leftIconDisplayer == null) {
-            this._leftIconDisplayer = new PetIconDisplay();
-        }
-        if (this._leftPetTypeIcon == null) {
-            this._leftPetTypeIcon = new IconDisplay();
-            this._leftPetTypeIcon.x = 60;
-            this._leftPetTypeIcon.y = 65;
-        }
-        this.pushIcon(this._leftIconHolder, this._leftIconDisplayer, this._leftPetTypeIcon, param1, -5, -8);
-        if (param2 != null) {
-            this._lHolder.visible = true;
-            if (this._leftSubIconDisplayer == null) {
-                this._leftSubIconDisplayer = new IconDisplay();
-            }
-            this.pushIcon(this._leftSubIconHolder, this._leftSubIconDisplayer, this._leftPetTypeIcon, param2, 3, -8);
-        } else {
-            this._lHolder.visible = false;
+    private function setFighterInfo(frame:MovieClip, team:TeamData):void {
+        setLabel(frame.nameTxt, team.master.name);
+        setLabel(frame.levelTxt, team.master.level.toString());
+        addIcons(team.master, new PetIconDisplay(), frame.iconHolder, frame.typeHolder);
+        frame.subBorder.visible = team.slave != null;
+        if (team.slave) {
+            addIcons(team.slave, new IconDisplay(), frame.subIconHolder, frame.subTypeHolder);
         }
     }
 
-    private function pushIcon(param1:MovieClip, param2:IconDisplay, param3:IconDisplay, param4:PetData, param5:int = 3, param6:int = -8):void {
-        param2.x = param5;
-        param2.y = 2;
-        param2.scaleX = param2.scaleY = 1.5;
-        param1.addChild(param2);
-        param3.initData(param4.typeIcon);
-        param1.addChild(param3);
-        param2.initData(param4.petIcon);
+    // 设备字体无法随父元件旋转，沿用 FLA 的字体和排版生成一次标签。
+    private function setLabel(field:TextField, value:String):void {
+        field.text = value;
+        var label:Bitmap = DisplayUtil.copyDisplayAsBmp(field);
+        label.name = field.name;
+        label.x = field.x;
+        label.y = field.y;
+        DisplayUtil.replaceChild(field, label);
     }
 
-    private function setRightFighterInfo(param1:PetData, param2:PetData):void {
-        this._rightFighterNameTxt.text = param1.name;
-        this._rightLevelTxt.text = param1.level.toString();
-        if (this._rightIconDisplayer == null) {
-            this._rightIconDisplayer = new PetIconDisplay();
-        }
-        if (this._rightPetTypeIcon == null) {
-            this._rightPetTypeIcon = new IconDisplay();
-            this._rightPetTypeIcon.x = 70;
-            this._rightPetTypeIcon.y = 56;
-        }
-        this.pushIcon(this._rightIconHolder, this._rightIconDisplayer, this._rightPetTypeIcon, param1, 8, 8);
-        if (param2 != null) {
-            this._rHolder.visible = true;
-            if (this._rightSubIconDisplayer == null) {
-                this._rightSubIconDisplayer = new IconDisplay();
-            }
-            this.pushIcon(this._rightSubIconHolder, this._rightSubIconDisplayer, this._rightPetTypeIcon, param2, 3, 8);
-        } else {
-            this._rHolder.visible = false;
-        }
-    }
+    private function addIcons(pet:PetData, portrait:IconDisplay, iconHolder:MovieClip, typeHolder:MovieClip):void {
+        _portraits.push(portrait);
+        iconHolder.addChild(portrait);
+        portrait.initData(pet.petIcon);
 
-    private function setFightPress(param1:PetData, param2:PetData, param3:PetData, param4:PetData):void {
-
-    }
-
-    private function createShape(param1:int, param2:MovieClip):void {
-        var _loc3_:Shape = new Shape();
-        _loc3_.graphics.beginFill(param1);
-        _loc3_.graphics.drawRect(2, 2, param2.width - 2, param2.height - 2);
-        _loc3_.filters = [new BlurFilter()];
-        _loc3_.graphics.endFill();
-        param2.addChildAt(_loc3_, param2.numChildren - 1);
+        var typeIcon:IconDisplay = new IconDisplay();
+        typeHolder.addChild(typeIcon);
+        typeIcon.initData(pet.typeIcon);
     }
 
     private function addAnimationEventListener():void {
-        this._animation.addEventListener(Event.ENTER_FRAME, this.onEnterFrame);
+        _animation.addEventListener("display", onDisplay);
+        _animation.addEventListener("end", onEnd);
     }
 
-    private function onEnterFrame(param1:Event):void {
-        if (this._animation.currentFrame == this._animation.totalFrames) {
-            this._animation.removeEventListener(Event.ENTER_FRAME, this.onEnterFrame);
-            dispatchEvent(new Event(Event.CLOSE));
-        } else if (this._animation.currentFrame == 40) {
-            this._infoHolder.visible = true;
+    private function onDisplay(event:Event):void {
+        // 头像随整个开场界面显示和移除，只等待尚未就绪的资源。
+        addEventListener(Event.ENTER_FRAME, tryVanish);
+        tryVanish();
+    }
+
+    public function finish():void {
+        _resourcesReady = true;
+        updateProgress(99);
+    }
+
+    private function tryVanish(event:Event = null):void {
+        if (!_resourcesReady) return;
+        for each (var portrait:IconDisplay in _portraits) {
+            if (portrait.loading) return;
         }
+
+        removeEventListener(Event.ENTER_FRAME, tryVanish);
+        updateProgress(100);
+        _animation.gotoAndPlay("vanish");
+    }
+
+    private function onEnd(event:Event):void {
+        dispatchEvent(new Event(Event.CLOSE));
     }
 
     private function updateDigitalVec(param1:Vector.<MovieClip>, param2:int):void {
@@ -271,14 +202,13 @@ public class ArenaLoadingBar extends Sprite {
 
     public function updateProgress(param1:int):void {
         this.updateDigitalVec(this._digitalVec, param1);
-        if (param1 == 100 && !this._isLoaded) {
-            this._isLoaded = true;
-            this._animation.gotoAndPlay("vanish");
-            this._infoHolder.visible = false;
-        }
     }
 
     public function dispose():void {
+        removeEventListener(Event.ENTER_FRAME, tryVanish);
+        _animation.removeEventListener("display", onDisplay);
+        _animation.removeEventListener("end", onEnd);
+        _animation.stop();
         DisplayObjectUtil.removeFromParent(this);
         clearInterval(_tipInterval);
     }

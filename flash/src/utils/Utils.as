@@ -1,7 +1,5 @@
 package utils {
 import flash.display.DisplayObject;
-import flash.display.Loader;
-import flash.display.LoaderInfo;
 import flash.display.MovieClip;
 import flash.display.Stage;
 import flash.events.Event;
@@ -9,11 +7,9 @@ import flash.events.IEventDispatcher;
 import flash.events.IOErrorEvent;
 import flash.events.SecurityErrorEvent;
 import flash.external.ExternalInterface;
-import flash.media.Sound;
 import flash.net.URLLoader;
 import flash.net.URLLoaderDataFormat;
 import flash.net.URLRequest;
-import flash.system.LoaderContext;
 import flash.utils.clearTimeout;
 import flash.utils.setTimeout;
 
@@ -42,25 +38,6 @@ public class Utils {
         }
     }
 
-    public static function load(url:String, cb:Function, onError:Function = null):Loader {
-        var loader:Loader = new Loader();
-        var contentLoaderInfo:LoaderInfo = loader.contentLoaderInfo;
-        contentLoaderInfo.addEventListener(Event.COMPLETE, function onComplete(event:Event):void {
-            contentLoaderInfo.removeEventListener(Event.COMPLETE, onComplete);
-            cb(contentLoaderInfo)
-        });
-        contentLoaderInfo.addEventListener(IOErrorEvent.IO_ERROR, function onIOError(event:Event):void {
-            contentLoaderInfo.removeEventListener(IOErrorEvent.IO_ERROR, onIOError);
-            onError && onError(event)
-        });
-        contentLoaderInfo.addEventListener(SecurityErrorEvent.SECURITY_ERROR, function onSecurityError(event:Event):void {
-            contentLoaderInfo.removeEventListener(SecurityErrorEvent.SECURITY_ERROR, onSecurityError);
-            onError && onError(event)
-        });
-        loader.load(new URLRequest(url), new LoaderContext(true));
-        return loader;
-    }
-
     public static function loadText(url:String, cb:Function, onError:Function = null):void {
         var loader:URLLoader = new URLLoader();
         loader.dataFormat = URLLoaderDataFormat.TEXT;
@@ -74,20 +51,6 @@ public class Utils {
             onError && onError(event)
         });
         loader.load(new URLRequest(url));
-    }
-
-    public static function loadSound(url:String, cb:Function, onError:Function = null):void {
-        var sound:Sound = new Sound();
-        sound.addEventListener(Event.COMPLETE, function (event:Event):void {
-            cb(sound)
-        });
-        sound.addEventListener(IOErrorEvent.IO_ERROR, function (event:Event):void {
-            onError && onError(event)
-        });
-        sound.addEventListener(SecurityErrorEvent.SECURITY_ERROR, function (event:Event):void {
-            onError && onError(event)
-        });
-        sound.load(new URLRequest(url));
     }
 
     public static function callJs(func:String, type0:String, data:Object = null, version:Object = null):void {
