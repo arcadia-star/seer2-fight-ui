@@ -10,6 +10,8 @@ import flash.events.SecurityErrorEvent;
 import flash.media.Sound;
 import flash.net.URLRequest;
 import flash.system.LoaderContext;
+import flash.system.Security;
+import flash.system.SecurityDomain;
 import flash.utils.clearTimeout;
 import flash.utils.getTimer;
 import flash.utils.setTimeout;
@@ -91,10 +93,16 @@ internal final class LoadTask {
         timer = setTimeout(checkTimeout, IDLE_MS);
         try {
             if (sound) sound.load(new URLRequest(url));
-            else loader.load(new URLRequest(url), new LoaderContext(true));
+            else loader.load(new URLRequest(url), loadContext());
         } catch (e:Error) {
             finish(null, e.toString());
         }
+    }
+
+    private function loadContext():LoaderContext {
+        var context:LoaderContext = new LoaderContext(true);
+        context.securityDomain = SecurityDomain.currentDomain;
+        return context;
     }
 
     private function progress(event:ProgressEvent):void {
@@ -116,12 +124,18 @@ internal final class LoadTask {
     }
 
     private function complete(event:Event):void {
-        if (sound) finish(sound);
-        else if (kind == "map") finish(loader.content);
-        else if (kind == "image") {
-            if (loader.content is Bitmap) finish(Bitmap(loader.content).bitmapData);
-            else finish(null, "需要位图");
-        } else finish(loader.contentLoaderInfo.applicationDomain);
+        var value:*;
+        try {
+            if (sound) value = sound;
+            else if (kind == "map") value = loader.content;
+            else if (kind == "image") {
+                if (loader.content is Bitmap) value = Bitmap(loader.content).bitmapData;
+            } else value = loader.contentLoaderInfo.applicationDomain;
+        } catch (e:SecurityError) {
+            finish(null, e.toString());
+            return;
+        }
+        finish(value, kind == "image" && !value ? "需要位图" : null);
     }
 
     private function error(event:ErrorEvent):void {
