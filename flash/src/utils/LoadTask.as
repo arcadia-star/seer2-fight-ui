@@ -101,7 +101,10 @@ internal final class LoadTask {
 
     private function loadContext():LoaderContext {
         var context:LoaderContext = new LoaderContext(true);
-        context.securityDomain = SecurityDomain.currentDomain;
+        // 仅网页 Flash 需要把跨域 SWF 导入当前安全域，AIR 应用沙箱不支持该设置。
+        if (Security.sandboxType == Security.REMOTE) {
+            context.securityDomain = SecurityDomain.currentDomain;
+        }
         return context;
     }
 
