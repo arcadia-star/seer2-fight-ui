@@ -30,7 +30,7 @@ public dynamic class FightControlPanel extends MovieClip {
         deposit.visible = deposit.mouseChildren = deposit.mouseEnabled = false;
         _fightPointPanel = new FightPointPanel(back.history);
         for each (var panel:Sprite in [skills, fighters, items, capsules]) {
-            panel.visible = panel.mouseChildren = panel.mouseEnabled = false;
+            panel.visible = false;
         }
         items.configure(false, selectItemTarget);
         capsules.configure(true);
@@ -117,16 +117,18 @@ public dynamic class FightControlPanel extends MovieClip {
         }
         if (this._currentPanel) {
             if (this._currentPanel === this.skills) this.skills.hideTip();
-            this._currentPanel.visible = this._currentPanel.mouseEnabled = this._currentPanel.mouseChildren = false;
+            this._currentPanel.visible = false;
         }
         this._currentPanel = currentPanel;
-        currentPanel.visible = currentPanel.mouseEnabled = currentPanel.mouseChildren = true;
+        currentPanel.visible = true;
     }
 
     public function enableFightControlPanel(enabled:Boolean):void {
         if (!enabled) skills.hideTip();
         hub.enableHubPanel(enabled);
-        skills.mouseEnabled = skills.mouseChildren = enabled;
+        for each (var panel:Sprite in [skills, fighters, items, capsules]) {
+            panel.mouseEnabled = panel.mouseChildren = enabled;
+        }
     }
 }
 }

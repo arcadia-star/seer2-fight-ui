@@ -17,6 +17,7 @@ public class Events {
     public static const BTN_AUTO_CLICK:String = "btnAutoClick";
     public static const BTN_SETTING_CLICK:String = "btnSettingClick";
     public static const FRAME_PLAY_END:String = "framePlayEnd";
+    public static const FRAME_PET_ENTER:String = "framePetEnter";
     public static const FRAME_MOVE_HIT:String = "frameMoveHit";
 
     public static function alertEnd():Event {
@@ -41,6 +42,10 @@ public class Events {
 
     public static function framePlayEnd():Event {
         return new Event(Events.FRAME_PLAY_END);
+    }
+
+    public static function framePetEnter():Event {
+        return new Event(Events.FRAME_PET_ENTER);
     }
 
     public static function frameMoveHit():Event {

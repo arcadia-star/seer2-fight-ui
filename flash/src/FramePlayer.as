@@ -7,7 +7,6 @@ import animation.layer.PetLayer;
 import animation.layer.SoundLayer;
 import animation.layer.UILayer;
 
-import data.pet.ChangeData;
 import data.pet.EndData;
 import data.pet.FrameData;
 
@@ -90,7 +89,7 @@ public class FramePlayer extends Sprite {
         }
 
         function loadFrame(cb:Function):void {
-            var flag:Boolean = false;
+            var uiUpdated:Boolean = false;
             var remaining:int = 2;
 
             function complete():void {
@@ -100,8 +99,8 @@ public class FramePlayer extends Sprite {
             }
 
             function updateUi():void {
-                if (flag) return;
-                flag = true;
+                if (uiUpdated) return;
+                uiUpdated = true;
                 if (!frame.start) {
                     bgLayer.initData(frame.data.mapSwf);
                     var smooth:int = frame.smooth > 0 ? frame.smooth : (frame.move ? FrameData.SMOOTH_TRUE : FrameData.SMOOTH_FALSE);
@@ -117,13 +116,9 @@ public class FramePlayer extends Sprite {
                 uiLayer.whenSettled(complete);
             }
 
-            // 替换帧先刷新头像和技能；模型动画完成仍独立驱动播放队列。
             // 耗怒与攻击同时开始；打击点的最终怒气交给怒气条顺序过渡。
             if (frame.angerPayment) {
                 uiLayer.playAnger(frame.angerPayment.side, frame.angerPayment.before, frame.angerPayment.after);
-            }
-            if (frame.change && (frame.change.left === ChangeData.REPLACE || frame.change.right === ChangeData.REPLACE)) {
-                updateUi();
             }
             petLayer.initData(frame, function (event:Event):void {
                 if (!checkVersion(version)) {
