@@ -6,6 +6,7 @@ import flash.display.DisplayObject;
 import flash.display.MovieClip;
 import flash.display.Sprite;
 import flash.events.Event;
+import flash.geom.Rectangle;
 
 import ui.IconFallback;
 
@@ -68,13 +69,28 @@ public class IconDisplay extends Sprite {
     private function showIcon(obj:DisplayObject):void {
         _cancel = null;
         _icon = obj;
+        addChild(_icon);
         if (_useScale) {
             if (!isNaN(_scaleX)) _icon.scaleX = _scaleX;
             if (!isNaN(_scaleY)) _icon.scaleY = _scaleY;
         } else if (!isNaN(_maxWidth)) {
-            DisplayObjectUtil.setSize(_icon, _maxWidth, _maxHeight);
+            if (_url && (
+                _url.indexOf("item/feature/icon/") !== -1 ||
+                _url.indexOf("item/emblem/icon/") !== -1 ||
+                _url.indexOf("item/pet/icon/") !== -1
+            )) {
+                var fitW:Number = Math.min(_maxWidth, 26);
+                var fitH:Number = Math.min(_maxHeight, 26);
+                DisplayObjectUtil.setSize(_icon, fitW, fitH);
+                var b:Rectangle = _icon.getBounds(this);
+                if (b.width > 0 && b.height > 0) {
+                    _icon.x += (_maxWidth - b.width) / 2 - b.left;
+                    _icon.y += (_maxHeight - b.height) / 2 - b.top;
+                }
+            } else {
+                DisplayObjectUtil.setSize(_icon, _maxWidth, _maxHeight);
+            }
         }
-        addChild(_icon);
     }
 
     public function setSize(param1:Number):void {

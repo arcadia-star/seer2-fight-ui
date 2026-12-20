@@ -131,6 +131,9 @@ public class FramePlayer extends Sprite {
             });
         }
 
+        if (frame.start || frame.logsReset) {
+            uiLayer.clearLogs();
+        }
         if (frame.logs) {
             uiLayer.appendLogs(frame.logs);
         }

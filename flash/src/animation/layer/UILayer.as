@@ -58,6 +58,10 @@ public class UILayer extends Sprite {
         this._controlPanel.appendLogs(logs);
     }
 
+    public function clearLogs():void {
+        this._controlPanel.clearLogs();
+    }
+
     public function updateAutoFightStatus(show:Boolean):void {
         this._controlPanel.updateAutoFightStatus(show);
     }
