@@ -240,25 +240,32 @@ public class PetLayer extends Sprite {
     }
 
     private function replacePet(fighter:FightPet, petData:PetData, pet:MovieClip, done:Function, notify:Function):void {
+        var self:PetLayer = this;
         var previous:MovieClip = fighter.model.clip;
         var version:int = _version;
         var left:Boolean = fighter.side === FightSide.LEFT;
         var exiting:Boolean = true;
+        var remaining:int = left ? 0 : 2;
         TweenLite.to(previous, 0.5, {x: left ? -200 : 1160, ease: Strong.easeIn, onComplete: onExit});
 
-        // 左侧等胶囊打开再放入精灵，胶囊播完才结束本帧。右侧直接出场。
+        // 左侧等胶囊打开再放入精灵，胶囊播完才结束本帧。右侧等退场滑出与出场动作播完才结束本帧。
         if (left) {
             fgLayer.playLeftPresent(fighter, onEnter, done);
         } else {
             onEnter();
-            done();
+        }
+
+        function finishRight():void {
+            if (version !== _version) return;
+            if (--remaining === 0) done();
         }
 
         // 退场和入场并行。先退完就暂时隐藏，先入场则等旧模型滑出后移除。
         function onExit():void {
             exiting = false;
             previous.visible = false;
-            if (fighter.model.clip !== previous) removeChild(previous);
+            if (fighter.model.clip !== previous && previous.parent === self) removeChild(previous);
+            if (!left) finishRight();
         }
 
         function onEnter():void {
@@ -268,17 +275,19 @@ public class PetLayer extends Sprite {
                 return;
             }
             if (left) soundLayer.playPetSound(petData.petSound);
-            if (!exiting) removeChild(previous);
+            if (!exiting && previous.parent === self) removeChild(previous);
             placePet(fighter, pet, petData.petSwf);
-            // 模型上场时刷新面板，胶囊播完后才允许下一次操作。
+            // 模型上场时刷新面板，动画播完后才允许下一次操作。
             if (notify != null) notify(Events.framePetEnter());
             if (!left && Utils.hasLabel(pet, FighterActionType.PRESENT)) {
                 var model:PetModel = fighter.model;
                 model.player.play(FighterActionType.PRESENT, function ():void {
                     model.player.setPose(petData.pose);
+                    finishRight();
                 });
             } else {
                 fighter.model.player.setPose(petData.pose);
+                if (!left) finishRight();
             }
         }
     }
