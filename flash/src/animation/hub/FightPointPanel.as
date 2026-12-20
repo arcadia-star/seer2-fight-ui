@@ -93,7 +93,8 @@ public class FightPointPanel extends Sprite {
         // Header strip
         this._expandPanel.graphics.lineStyle(0, 0, 0);
         this._expandPanel.graphics.beginFill(0x132038, 0.95);
-        this._expandPanel.graphics.drawRoundRectComplex(1, 1, EXPAND_W - 2, HEADER_H, 7, 7, 0, 0);
+        this._expandPanel.graphics.drawRoundRect(1, 1, EXPAND_W - 2, HEADER_H, 14, 14);
+        this._expandPanel.graphics.drawRect(1, 1 + HEADER_H - 7, EXPAND_W - 2, 7);
         this._expandPanel.graphics.endFill();
         this._expandPanel.graphics.lineStyle(1, 0x1E3A5F, 0.9);
         this._expandPanel.graphics.moveTo(1, HEADER_H + 1);

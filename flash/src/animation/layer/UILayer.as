@@ -11,8 +11,6 @@ import data.pet.MoveData;
 
 import flash.display.Sprite;
 
-import animation.hub.UI_FightControlLayout;
-
 import utils.an.DisplayUtil;
 
 public class UILayer extends Sprite {
@@ -22,10 +20,11 @@ public class UILayer extends Sprite {
     private var _arenaData:ArenaData;
 
     public function UILayer() {
-        var controlLayout:UI_FightControlLayout = new UI_FightControlLayout();
-        this._controlPanel = controlLayout.controlPanel;
+        // 直接实例化 FightControlPanel，避免 ASC 2.0 嵌套 Embed UI_FightControlLayout 时偶发丢失子元件类绑定（AIR Error #1034）
+        this._controlPanel = new FightControlPanel();
+        this._controlPanel.y = 550;
         this._statusPanel = new FightStatusPanel();
-        addChild(controlLayout);
+        addChild(_controlPanel);
         addChild(_statusPanel);
     }
 
