@@ -6,6 +6,7 @@ import data.pet.SkillData;
 
 import flash.display.MovieClip;
 
+import utils.an.ColorFilter;
 import utils.an.DisplayObjectUtil;
 
 [Embed(source="/_assets/battle-ui.swf", symbol="SkillButton")]
@@ -37,6 +38,7 @@ public dynamic class SkillButton extends MovieClip implements ISkillButton {
         brief.txtPowerValue.text = this._info.power.toString();
         brief.txtSkillCategory.text = this._info.category;
         this._typeIcon.initData(this._info.typeIcon);
+        buttonMode = useHandCursor = param1.enable;
         if (param1.enable) {
             DisplayObjectUtil.recoverDisplayObject(this);
         } else {

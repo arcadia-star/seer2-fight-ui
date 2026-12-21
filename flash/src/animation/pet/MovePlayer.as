@@ -64,7 +64,7 @@ public class MovePlayer {
             soundLayer.playSkillSound(move.soundUrl);
         }
         var model:PetModel = attacker.model;
-        var useEvent:Boolean = move.hits[0].frame === 0 || (model.clip is PetFallback && move.hits.length == 1);
+        var useEvent:Boolean = move.hits[0].frame === 0 && !(model.clip is PetFallback);
         if (useEvent) model.clip.addEventListener("hit", onNativeHit);
         model.player.play(label, finishAttack, useEvent ? null : onAttackFrame);
     }
@@ -76,12 +76,13 @@ public class MovePlayer {
 
     private function onAttackFrame(action:MovieClip):void {
         var points:Array = move.hits;
-        var fallback:Boolean = attacker.model.clip is PetFallback;
-        // 默认模型按自己的动作时长均分打击点，逐点伤害保持不变。
+        var fallback:PetFallback = attacker.model.clip as PetFallback;
         while (nextHit < points.length) {
-            var frame:int = fallback
-                ? Math.ceil((nextHit + 1) * action.totalFrames / (points.length + 1))
-                : points[nextHit].frame;
+            var frame:int = points[nextHit].frame;
+            if (fallback) {
+                frame = points.length == 1 ? fallback.hitFrame(action)
+                    : Math.ceil((nextHit + 1) * action.totalFrames / (points.length + 1));
+            }
             if (frame > action.totalFrames) {
                 cancel();
                 throw new RangeError("打击帧 " + frame + " 超出动作总帧数 " + action.totalFrames);

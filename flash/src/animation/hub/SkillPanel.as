@@ -27,7 +27,6 @@ public dynamic class SkillPanel extends MovieClip {
 
     public function SkillPanel() {
         mouseEnabled = false;
-        superSkill.buttonMode = superSkill.useHandCursor = true;
         bindButton(superSkill);
         _skillBtnVec = new <SkillButton>[skill0, skill1, skill2, skill3];
         for each (var button:SkillButton in _skillBtnVec) bindButton(button);
@@ -97,9 +96,11 @@ public dynamic class SkillPanel extends MovieClip {
     }
 
     private function onSkillBtnClick(event:MouseEvent):void {
-        hideTip();
         var button:MovieClip = MovieClip(event.currentTarget);
-        this.dispatchEvent(OperateEvent.skill(ISkillButton(button).skill().id));
+        var skill:SkillData = ISkillButton(button).skill();
+        if (!skill || !skill.enable) return;
+        hideTip();
+        this.dispatchEvent(OperateEvent.skill(skill.id));
     }
 }
 }

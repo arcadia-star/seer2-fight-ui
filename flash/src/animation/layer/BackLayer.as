@@ -12,8 +12,11 @@ import utils.CacheUtils;
 import utils.an.ArenaUtil;
 import utils.an.DisplayObjectUtil;
 import utils.an.vibration.DriftDirection;
+import utils.an.vibration.VerticalVibration;
 
 public class BackLayer extends Sprite {
+    private const _groundVibration:VerticalVibration = new VerticalVibration();
+    private const _frontVibration:VerticalVibration = new VerticalVibration();
     private var _url:String;
     private var _cancel:Function;
     private var _sprite:DisplayObject;
@@ -26,6 +29,8 @@ public class BackLayer extends Sprite {
         }
         if (_cancel != null) _cancel();
         _cancel = null;
+        _groundVibration.dispose();
+        _frontVibration.dispose();
         _front = null;
         _ground = null;
         if (!url) {
@@ -66,8 +71,8 @@ public class BackLayer extends Sprite {
         if (!_ground || !_front) {
             return;
         }
-        ArenaUtil.startVibrate(_ground);
-        ArenaUtil.startVibrate(_front);
+        _groundVibration.vibrate(_ground);
+        _frontVibration.vibrate(_front);
     }
 
 }
