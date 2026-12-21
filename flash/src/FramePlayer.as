@@ -65,7 +65,7 @@ public class FramePlayer extends Sprite {
     private function removed(event:Event):void {
         ++_version;
         faceLayer.cancelStart();
-        petLayer.cancelLoads();
+        petLayer.dispose();
         bgLayer.initData(null);
         fgLayer.cancelEffect();
         soundLayer.clearSounds();

@@ -12,6 +12,7 @@ public dynamic class SuperSkillButton extends MovieClip implements ISkillButton 
 
     public function initData(param1:SkillData):void {
         this._skillInfo = param1;
+        buttonMode = useHandCursor = param1.enable;
         if (param1.enable) {
             mc.gotoAndStop(2);
         } else {
