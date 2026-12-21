@@ -26,6 +26,7 @@ import flash.utils.setTimeout;
 import ui.PetFallback;
 import utils.CacheUtils;
 import utils.Utils;
+import utils.an.DisplayUtil;
 
 public class PetLayer extends Sprite {
     public static const IDLE:String = FighterActionType.IDLE;
@@ -199,7 +200,8 @@ public class PetLayer extends Sprite {
     private static function retire(clip:MovieClip):void {
         TweenLite.killTweensOf(clip);
         if (clip is S1Pet) S1Pet(clip).cancelAction();
-        clip.stopAllMovieClips();
+        // PPAPI 在换宠、退场时调用原生 stopAllMovieClips 会崩溃。
+        DisplayUtil.stopAllMovieClip(clip);
         if (clip.parent) clip.parent.removeChild(clip);
     }
 

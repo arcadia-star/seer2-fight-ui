@@ -1,7 +1,6 @@
 package animation.ext {
 import enums.FighterActionType;
 
-import flash.display.DisplayObject;
 import flash.display.MovieClip;
 import flash.events.Event;
 
@@ -29,8 +28,8 @@ public class S1Pet extends MovieClip {
         ]
     }
 
-    override public function getChildAt(index:int):DisplayObject {
-        return _origin.getChildAt(index);
+    public function get timeline():MovieClip {
+        return _origin;
     }
 
     override public function gotoAndStop(frame:Object, scene:String = null):void {

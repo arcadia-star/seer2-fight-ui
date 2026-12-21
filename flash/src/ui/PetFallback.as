@@ -1,5 +1,4 @@
 package ui {
-import flash.display.DisplayObject;
 import flash.display.MovieClip;
 
 public class PetFallback extends MovieClip {
@@ -32,8 +31,8 @@ public class PetFallback extends MovieClip {
         return _origin.currentLabels;
     }
 
-    override public function getChildAt(index:int):DisplayObject {
-        return _origin.getChildAt(index);
+    public function get timeline():MovieClip {
+        return _origin;
     }
 
     override public function gotoAndStop(frame:Object, scene:String = null):void {
