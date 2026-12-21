@@ -64,6 +64,10 @@ public dynamic class FightControlPanel extends MovieClip {
         this._fightPointPanel.entryValue(logs);
     }
 
+    public function clearLogs():void {
+        this._fightPointPanel.clearLogs();
+    }
+
     public function updateAutoFightStatus(show:Boolean):void {
         if (this.deposit.visible === show) {
             return;

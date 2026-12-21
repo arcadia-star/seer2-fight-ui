@@ -195,6 +195,10 @@ public class FramePlayer extends Sprite {
         DisplayObjectUtil.removeAllChildren(fgLayer);
     }
 
+    public function clearLogs():void {
+        uiLayer.clearLogs();
+    }
+
     private function checkVersion(version:int):Boolean {
         return this._version === version;
     }

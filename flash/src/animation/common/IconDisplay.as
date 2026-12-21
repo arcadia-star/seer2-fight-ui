@@ -6,6 +6,7 @@ import flash.display.DisplayObject;
 import flash.display.MovieClip;
 import flash.display.Sprite;
 import flash.events.Event;
+import flash.geom.Rectangle;
 
 import ui.IconFallback;
 
@@ -68,13 +69,28 @@ public class IconDisplay extends Sprite {
     private function showIcon(obj:DisplayObject):void {
         _cancel = null;
         _icon = obj;
+        addChild(_icon);
         if (_useScale) {
             if (!isNaN(_scaleX)) _icon.scaleX = _scaleX;
             if (!isNaN(_scaleY)) _icon.scaleY = _scaleY;
-        } else if (!isNaN(_maxWidth)) {
-            DisplayObjectUtil.setSize(_icon, _maxWidth, _maxHeight);
+        } else {
+            fitIcon();
         }
-        addChild(_icon);
+    }
+
+    private function fitIcon():void {
+        if (!_icon || isNaN(_maxWidth)) {
+            return;
+        }
+        DisplayObjectUtil.setSize(_icon, _maxWidth, _maxHeight);
+        // CroppedMovieClip 已通过 scrollRect 对齐到 (0, 0, width, height)，getBounds 会忽略 scrollRect，故跳过
+        if (!(_icon is CroppedMovieClip)) {
+            var b:Rectangle = _icon.getBounds(this);
+            if (b.width > 0 && b.height > 0) {
+                _icon.x += (_maxWidth - b.width) / 2 - b.left;
+                _icon.y += (_maxHeight - b.height) / 2 - b.top;
+            }
+        }
     }
 
     public function setSize(param1:Number):void {
@@ -85,9 +101,7 @@ public class IconDisplay extends Sprite {
         this._useScale = false;
         this._maxWidth = param1;
         this._maxHeight = param2;
-        if (_icon) {
-            DisplayObjectUtil.setSize(_icon, _maxWidth, _maxHeight);
-        }
+        fitIcon();
     }
 
     public function setScale(scaleX:Number, scaleY:Number):void {

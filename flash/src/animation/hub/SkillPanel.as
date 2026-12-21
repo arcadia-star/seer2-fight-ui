@@ -8,6 +8,7 @@ import enums.SkillCategoryName;
 import flash.display.MovieClip;
 import flash.display.SimpleButton;
 import flash.events.MouseEvent;
+import flash.geom.Rectangle;
 
 import utils.an.DisplayObjectUtil;
 
@@ -87,6 +88,22 @@ public dynamic class SkillPanel extends MovieClip {
         this._tip.x = button.x + 20;
         this._tip.y = button.y - 10;
         this.addChild(this._tip);
+        if (stage) {
+            var bounds:Rectangle = this._tip.getBounds(stage);
+            var pad:Number = 8;
+            if (bounds.top < pad) {
+                this._tip.y += (pad - bounds.top);
+            }
+            if (bounds.bottom > stage.stageHeight - pad) {
+                this._tip.y -= (bounds.bottom - (stage.stageHeight - pad));
+            }
+            if (bounds.right > stage.stageWidth - pad) {
+                this._tip.x -= (bounds.right - (stage.stageWidth - pad));
+            }
+            if (bounds.left < pad) {
+                this._tip.x += (pad - bounds.left);
+            }
+        }
         event.stopImmediatePropagation();
     }
 

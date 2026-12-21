@@ -28,6 +28,7 @@ public class FightPlayer extends Sprite {
         Utils.addCallbackJs("updateMapSound", updateMapSound);
         Utils.addCallbackJs("setInputEnabled", framePlayer.setInputEnabled);
         Utils.addCallbackJs("showPetPanel", framePlayer.showPetPanel);
+        Utils.addCallbackJs("clearLogs", framePlayer.clearLogs);
         Utils.async(function ():void {
             callJs('init')
         });
