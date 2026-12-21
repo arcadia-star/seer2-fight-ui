@@ -1,14 +1,13 @@
 package animation.ext {
 import enums.FighterActionType;
 
-import flash.display.DisplayObject;
 import flash.display.MovieClip;
 import flash.events.Event;
 
-import ui.PetFallback;
-
 public class S1Pet extends MovieClip {
     private var _origin:MovieClip;
+    private var _action:MovieClip;
+    private var _idle:Boolean;
 
     public function S1Pet(origin:MovieClip) {
         this._origin = origin;
@@ -17,8 +16,6 @@ public class S1Pet extends MovieClip {
         addChild(_origin);
 
         gotoAndStop(FighterActionType.IDLE);
-
-        addChild(PetFallback.showPetFrames(_origin));
     }
 
     override public function get currentLabels():Array {
@@ -31,12 +28,13 @@ public class S1Pet extends MovieClip {
         ]
     }
 
-    override public function getChildAt(index:int):DisplayObject {
-        return _origin.getChildAt(index);
+    public function get timeline():MovieClip {
+        return _origin;
     }
 
     override public function gotoAndStop(frame:Object, scene:String = null):void {
-        //todo version
+        cancelAction();
+        _idle = frame === FighterActionType.IDLE;
         var label:String;
         if (frame === FighterActionType.ATK_PHY) {
             label = "attack";
@@ -51,31 +49,38 @@ public class S1Pet extends MovieClip {
         }
         _origin.gotoAndStop(label);
 
-        function handleEnterFrame(event:Event):void {
-            var child0:MovieClip = _origin.getChildAt(0) as MovieClip;
-            if (child0) {
-                _origin.removeEventListener(Event.ENTER_FRAME, handleEnterFrame);
-                if (frame === FighterActionType.IDLE) {
-                    child0.gotoAndStop(0);
-                } else {
-                    child0.gotoAndPlay(1);
-                    child0.addEventListener(Event.ENTER_FRAME, handleEnterFrame1);
+        _origin.addEventListener(Event.ENTER_FRAME, onReady);
+    }
 
-                    function handleEnterFrame1(event:Event):void {
-                        if (child0.hit) {
-                            child0.hit = false;
-                            dispatchEvent(new Event("hit"));
-                        }
-                        if (child0.currentFrame == child0.totalFrames) {
-                            child0.removeEventListener(Event.ENTER_FRAME, handleEnterFrame1);
-                            child0.gotoAndStop(0);
-                        }
-                    }
-                }
-            }
+    private function onReady(event:Event):void {
+        var child:MovieClip = _origin.getChildAt(0) as MovieClip;
+        if (!child) return;
+        _origin.removeEventListener(Event.ENTER_FRAME, onReady);
+        if (_idle) {
+            child.gotoAndStop(1);
+        } else {
+            _action = child;
+            child.gotoAndPlay(1);
+            child.addEventListener(Event.ENTER_FRAME, onFrame);
         }
+    }
 
-        _origin.addEventListener(Event.ENTER_FRAME, handleEnterFrame)
+    private function onFrame(event:Event):void {
+        var child:MovieClip = _action;
+        if (child.hit) {
+            child.hit = false;
+            dispatchEvent(new Event("hit"));
+        }
+        if (child === _action && child.currentFrame == child.totalFrames) {
+            cancelAction();
+            child.gotoAndStop(1);
+        }
+    }
+
+    public function cancelAction():void {
+        _origin.removeEventListener(Event.ENTER_FRAME, onReady);
+        if (_action) _action.removeEventListener(Event.ENTER_FRAME, onFrame);
+        _action = null;
     }
 }
 }

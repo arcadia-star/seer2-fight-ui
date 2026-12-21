@@ -1,5 +1,7 @@
 package animation.pet {
+import animation.ext.S1Pet;
 import enums.FighterActionType;
+import ui.PetFallback;
 import flash.display.MovieClip;
 import flash.events.Event;
 import utils.Utils;
@@ -78,14 +80,11 @@ public class PetActionPlayer {
     }
 
     private function currentAction():MovieClip {
-        if (!pet.numChildren) return null;
-        // 包装模型的 getChildAt 访问的是内部时间轴，子元件可能尚未构造。
-        try {
-            return pet.getChildAt(0) as MovieClip;
-        } catch (e:RangeError) {
-            return null;
-        }
-        return null;
+        // 包装模型只在播放动作时使用内部时间轴，显示树仍按真实层级遍历。
+        var timeline:MovieClip = pet;
+        if (pet is PetFallback) timeline = PetFallback(pet).timeline;
+        else if (pet is S1Pet) timeline = S1Pet(pet).timeline;
+        return timeline.numChildren ? timeline.getChildAt(0) as MovieClip : null;
     }
 
     private function resolveLabel(label:String):String {
