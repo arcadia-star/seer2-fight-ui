@@ -131,9 +131,6 @@ public class FramePlayer extends Sprite {
             });
         }
 
-        if (frame.start || frame.logsReset) {
-            uiLayer.clearLogs();
-        }
         if (frame.logs) {
             uiLayer.appendLogs(frame.logs);
         }
@@ -196,6 +193,10 @@ public class FramePlayer extends Sprite {
     public function clearFgLayer():void {
         clearCountDown();
         DisplayObjectUtil.removeAllChildren(fgLayer);
+    }
+
+    public function clearLogs():void {
+        uiLayer.clearLogs();
     }
 
     private function checkVersion(version:int):Boolean {

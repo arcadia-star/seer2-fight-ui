@@ -12,8 +12,12 @@ import ui.common.UI_multipleTooltip;
 import utils.an.DisplayObjectUtil;
 
 public class TipsDisplay extends Sprite {
+    private static const MIN_WIDTH:Number = 84;
+    private static const MIN_HEIGHT:Number = 36;
     private static const BASE_WIDTH:Number = 160;
-    private static const WIDE_WIDTH:Number = 250;
+    private static const WIDE_WIDTH:Number = 240;
+    private static const PAD_X:Number = 10;
+    private static const PAD_Y:Number = 8;
     private static const EDGE_PAD:Number = 8;
 
     private var _tipSkin:MovieClip;
@@ -48,21 +52,33 @@ public class TipsDisplay extends Sprite {
             return;
         }
         var raw:String = _tips || '';
-        var plain:String = raw.replace(/<[^>]*>/g, '');
-        var isLong:Boolean = raw.indexOf('<br') !== -1 || raw.indexOf('\n') !== -1 || plain.length > 36;
-        var targetTextW:Number = isLong ? WIDE_WIDTH : BASE_WIDTH;
+        var lines:Array = raw.split(/<br\s*\/?>|\r?\n/i);
+        var lineCount:int = Math.max(1, lines.length);
+        var plainLen:int = 0;
+        var maxLineChars:int = 0;
+        for (var i:int = 0; i < lines.length; i++) {
+            var linePlain:String = String(lines[i]).replace(/<[^>]*>/g, '');
+            plainLen += linePlain.length;
+            if (linePlain.length > maxLineChars) {
+                maxLineChars = linePlain.length;
+            }
+        }
+        var needWide:Boolean = lineCount >= 6 || plainLen > 64 || maxLineChars > 18;
+        var targetTextW:Number = needWide ? WIDE_WIDTH : BASE_WIDTH;
         _tipTxt.width = targetTextW;
         this._tipTxt.htmlText = raw;
-        var padX:Number = 12;
-        var safeTextW:Number = Math.max(
-            _tipTxt.numLines > 1 ? targetTextW : 0,
-            Math.ceil(_tipTxt.textWidth * 1.2) + 12
-        );
-        _back.width = Math.max(safeTextW + padX * 2, 60);
-        _back.height = Math.max(Math.max(_tipTxt.height, _tipTxt.textHeight + 6) + 18, 28);
+
+        var measuredW:Number = Math.ceil(_tipTxt.textWidth * 1.12) + 10;
+        var wrapped:Boolean = _tipTxt.numLines > lineCount;
+        var contentW:Number = wrapped ? Math.max(targetTextW, measuredW) : measuredW;
+        var contentH:Number = Math.max(_tipTxt.height, _tipTxt.textHeight + 4);
+
+        _back.width = Math.max(MIN_WIDTH, contentW + PAD_X * 2);
+        _back.height = Math.max(MIN_HEIGHT, contentH + PAD_Y * 2);
+
         var backBounds:Rectangle = _back.getBounds(_tipSkin);
-        _tipTxt.x = backBounds.left + padX;
-        _tipTxt.y = backBounds.top + 8;
+        _tipTxt.x = backBounds.left + PAD_X;
+        _tipTxt.y = backBounds.top + Math.max(PAD_Y, Math.floor((_back.height - _tipTxt.height) / 2));
         stage.addChild(_tipSkin);
         this.deployTooltip();
     }

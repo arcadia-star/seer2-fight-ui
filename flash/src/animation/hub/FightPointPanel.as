@@ -16,12 +16,14 @@ import flash.utils.Timer;
 public class FightPointPanel extends Sprite {
 
     private static const MAX_LOGS:int = 500;
-    private static const EXPAND_W:Number = 580;
-    private static const EXPAND_H:Number = 380;
-    private static const HEADER_H:Number = 28;
-    private static const PAD_X:Number = 12;
-    private static const PAD_BOTTOM:Number = 10;
-    private static const SCROLL_W:Number = 6;
+    private static const EXPAND_W:Number = 480;
+    private static const MIN_EXPAND_H:Number = 320;
+    private static const OUTER_PAD:Number = 10;
+    private static const INNER_PAD:Number = 12;
+    private static const HEADER_H:Number = 20;
+    private static const HEADER_GAP:Number = 8;
+    private static const SCROLL_W:Number = 4;
+    private static const SCROLL_GAP:Number = 8;
     private static const WHEEL_STEP:int = 3;
 
     private var _mc:MovieClip;
@@ -34,6 +36,8 @@ public class FightPointPanel extends Sprite {
     private var _stickToBottom:Boolean = true;
 
     private var _expandPanel:Sprite;
+    private var _expandW:Number = EXPAND_W;
+    private var _expandH:Number = MIN_EXPAND_H;
     private var _headerTitle:TextField;
     private var _headerHint:TextField;
     private var _expandTxt:TextField;
@@ -59,20 +63,25 @@ public class FightPointPanel extends Sprite {
         this._contentTxt.htmlText = "";
 
         this._hitZone = new Sprite();
-        var bounds:Rectangle = this._mc.getBounds(this._mc);
-        var hitX:Number = bounds.width > 0 ? bounds.left : 0;
-        var hitY:Number = bounds.height > 0 ? bounds.top : 0;
-        var hitW:Number = bounds.width > 0 ? bounds.width : 220;
-        var hitH:Number = bounds.height > 0 ? bounds.height : 96;
+        var txtBounds:Rectangle = this._contentTxt.getBounds(this._mc);
+        var prevBounds:Rectangle = this._prevBtn.getBounds(this._mc);
+        var nextBounds:Rectangle = this._nextBtn.getBounds(this._mc);
+        var btnLeft:Number = Math.min(prevBounds.left, nextBounds.left);
+        var hitX:Number = (txtBounds.width > 0 ? txtBounds.left : 10) + 4;
+        var hitY:Number = (txtBounds.height > 0 ? txtBounds.top : 11) + 6;
+        var hitRight:Number = btnLeft > hitX + 40 ? btnLeft - 10 : hitX + 170;
+        var hitW:Number = Math.max(40, Math.min(txtBounds.width > 0 ? txtBounds.right : hitRight, hitRight) - hitX);
+        var hitH:Number = Math.max(30, (txtBounds.height > 0 ? txtBounds.height : 88) - 12);
         this._hitZone.graphics.beginFill(0x000000, 0);
         this._hitZone.graphics.drawRect(hitX, hitY, hitW, hitH);
         this._hitZone.graphics.endFill();
+        this._hitZone.mouseEnabled = true;
         this._mc.addChildAt(this._hitZone, 0);
-        this._mc.mouseEnabled = true;
 
         this._prevBtn.addEventListener(MouseEvent.CLICK, this.onPrev);
         this._nextBtn.addEventListener(MouseEvent.CLICK, this.onNext);
-        this._mc.addEventListener(MouseEvent.ROLL_OVER, this.onTriggerRollOver);
+        this._hitZone.addEventListener(MouseEvent.ROLL_OVER, this.onTriggerRollOver);
+        this._hitZone.addEventListener(MouseEvent.ROLL_OUT, this.onExpandRollOut);
         this._mc.addEventListener(MouseEvent.MOUSE_WHEEL, this.onCompactWheel);
         this._mc.addEventListener(Event.REMOVED_FROM_STAGE, this.onRemovedFromStage);
 
@@ -84,64 +93,34 @@ public class FightPointPanel extends Sprite {
         this._expandPanel.mouseEnabled = true;
         this._expandPanel.mouseChildren = true;
 
-        // Background + rounded tech border matching FightUI tooltips
-        this._expandPanel.graphics.lineStyle(1.5, 0x38BDF8, 0.85);
-        this._expandPanel.graphics.beginFill(0x0B1220, 0.94);
-        this._expandPanel.graphics.drawRoundRect(0, 0, EXPAND_W, EXPAND_H, 8, 8);
-        this._expandPanel.graphics.endFill();
-
-        // Header strip
-        this._expandPanel.graphics.lineStyle(0, 0, 0);
-        this._expandPanel.graphics.beginFill(0x132038, 0.95);
-        this._expandPanel.graphics.drawRoundRect(1, 1, EXPAND_W - 2, HEADER_H, 14, 14);
-        this._expandPanel.graphics.drawRect(1, 1 + HEADER_H - 7, EXPAND_W - 2, 7);
-        this._expandPanel.graphics.endFill();
-        this._expandPanel.graphics.lineStyle(1, 0x1E3A5F, 0.9);
-        this._expandPanel.graphics.moveTo(1, HEADER_H + 1);
-        this._expandPanel.graphics.lineTo(EXPAND_W - 1, HEADER_H + 1);
-
         this._headerTitle = new TextField();
-        this._headerTitle.defaultTextFormat = new TextFormat("_sans", 12, 0x38BDF8, true);
+        this._headerTitle.defaultTextFormat = new TextFormat("_sans", 12, 0x66FFFF, true);
         this._headerTitle.selectable = false;
         this._headerTitle.mouseEnabled = false;
-        this._headerTitle.x = PAD_X;
-        this._headerTitle.y = 5;
-        this._headerTitle.width = 280;
-        this._headerTitle.height = 20;
-        this._headerTitle.text = "战斗日志（0 条）";
+        this._headerTitle.text = "战斗日志（0）";
         this._expandPanel.addChild(this._headerTitle);
 
         this._headerHint = new TextField();
-        var hintFmt:TextFormat = new TextFormat("_sans", 11, 0x94A3B8, false);
+        var hintFmt:TextFormat = new TextFormat("_sans", 11, 0x7AB8C8, false);
         hintFmt.align = TextFormatAlign.RIGHT;
         this._headerHint.defaultTextFormat = hintFmt;
         this._headerHint.selectable = false;
         this._headerHint.mouseEnabled = false;
-        this._headerHint.x = EXPAND_W - 230;
-        this._headerHint.y = 6;
-        this._headerHint.width = 218;
-        this._headerHint.height = 20;
-        this._headerHint.text = "滚轮滚动 · 移出自动收起";
+        this._headerHint.text = "滚轮滚动 · 移出收起";
         this._expandPanel.addChild(this._headerHint);
 
         this._expandTxt = new TextField();
-        var bodyFmt:TextFormat = new TextFormat("_sans", 12, 0xE2E8F0, false);
-        bodyFmt.leading = 4;
+        var bodyFmt:TextFormat = new TextFormat("_sans", 12, 0x66FFFF, false);
+        bodyFmt.leading = 3;
         this._expandTxt.defaultTextFormat = bodyFmt;
         this._expandTxt.multiline = true;
         this._expandTxt.wordWrap = true;
         this._expandTxt.selectable = true;
         this._expandTxt.mouseEnabled = true;
         this._expandTxt.mouseWheelEnabled = false;
-        this._expandTxt.x = PAD_X;
-        this._expandTxt.y = HEADER_H + 6;
-        this._expandTxt.width = EXPAND_W - PAD_X * 2 - SCROLL_W - 6;
-        this._expandTxt.height = EXPAND_H - HEADER_H - PAD_BOTTOM - 6;
         this._expandPanel.addChild(this._expandTxt);
 
         this._scrollBar = new Sprite();
-        this._scrollBar.x = EXPAND_W - PAD_X - SCROLL_W + 4;
-        this._scrollBar.y = HEADER_H + 8;
         this._scrollBar.buttonMode = true;
         this._scrollBar.addEventListener(MouseEvent.MOUSE_DOWN, this.onScrollTrackDown);
         this._expandPanel.addChild(this._scrollBar);
@@ -149,6 +128,49 @@ public class FightPointPanel extends Sprite {
         this._expandPanel.addEventListener(MouseEvent.ROLL_OVER, this.onExpandRollOver);
         this._expandPanel.addEventListener(MouseEvent.ROLL_OUT, this.onExpandRollOut);
         this._expandPanel.addEventListener(MouseEvent.MOUSE_WHEEL, this.onExpandWheel);
+
+        this.layoutExpandPanel(EXPAND_W, MIN_EXPAND_H);
+    }
+
+    private function layoutExpandPanel(panelW:Number, panelH:Number):void {
+        this._expandW = panelW;
+        this._expandH = panelH;
+
+        var g:Object = this._expandPanel.graphics;
+        g.clear();
+        // 对齐 FightUI（UI_FightSkillTip / back.history）原生暗青底 + #52E5F9 科技描边风格
+        g.lineStyle(2, 0x0A1118, 0.96);
+        g.beginFill(0x10161B, 0.95);
+        g.drawRoundRect(0, 0, panelW, panelH, 10, 10);
+        g.endFill();
+
+        g.lineStyle(1.5, 0x52E5F9, 0.9);
+        g.drawRoundRect(1.5, 1.5, panelW - 3, panelH - 3, 8, 8);
+
+        var dividerY:Number = INNER_PAD + HEADER_H + 2;
+        g.lineStyle(1, 0x52E5F9, 0.28);
+        g.moveTo(INNER_PAD, dividerY);
+        g.lineTo(panelW - INNER_PAD, dividerY);
+
+        this._headerTitle.x = INNER_PAD;
+        this._headerTitle.y = INNER_PAD;
+        this._headerTitle.width = 220;
+        this._headerTitle.height = HEADER_H;
+
+        this._headerHint.x = panelW - INNER_PAD - 180;
+        this._headerHint.y = INNER_PAD + 1;
+        this._headerHint.width = 180;
+        this._headerHint.height = HEADER_H;
+
+        var bodyTop:Number = dividerY + HEADER_GAP;
+        var bodyH:Number = Math.max(60, panelH - bodyTop - INNER_PAD);
+        this._expandTxt.x = INNER_PAD;
+        this._expandTxt.y = bodyTop;
+        this._expandTxt.width = panelW - INNER_PAD * 2 - SCROLL_W - SCROLL_GAP;
+        this._expandTxt.height = bodyH;
+
+        this._scrollBar.x = panelW - INNER_PAD - SCROLL_W;
+        this._scrollBar.y = bodyTop;
     }
 
     private function onTriggerRollOver(e:MouseEvent):void {
@@ -190,11 +212,13 @@ public class FightPointPanel extends Sprite {
         var st:Stage = this._mc.stage;
         if (!st) return;
         this._stageRef = st;
-        var triggerRect:Rectangle = this._mc.getBounds(st);
-        var panelX:Number = Math.max(8, Math.min(st.stageWidth - EXPAND_W - 8, triggerRect.left));
-        var panelY:Number = Math.max(8, Math.min(st.stageHeight - EXPAND_H - 8, triggerRect.bottom - EXPAND_H));
-        this._expandPanel.x = panelX;
-        this._expandPanel.y = panelY;
+        var panelW:Number = Math.min(EXPAND_W, Math.max(260, st.stageWidth - OUTER_PAD * 2));
+        var panelH:Number = Math.max(MIN_EXPAND_H, st.stageHeight - OUTER_PAD * 2);
+        if (panelW !== this._expandW || panelH !== this._expandH) {
+            this.layoutExpandPanel(panelW, panelH);
+        }
+        this._expandPanel.x = OUTER_PAD;
+        this._expandPanel.y = OUTER_PAD;
 
         this.renderExpandContent(true);
         if (!this._expandPanel.parent) {
@@ -237,7 +261,7 @@ public class FightPointPanel extends Sprite {
     }
 
     private function onScrollTrackDown(e:MouseEvent):void {
-        var trackH:Number = EXPAND_H - HEADER_H - PAD_BOTTOM - 10;
+        var trackH:Number = this._expandTxt.height;
         if (this._expandTxt.maxScrollV <= 1 || trackH <= 0) return;
         var ratio:Number = Math.max(0, Math.min(1, e.localY / trackH));
         var target:int = 1 + Math.round(ratio * (this._expandTxt.maxScrollV - 1));
@@ -278,7 +302,7 @@ public class FightPointPanel extends Sprite {
 
     private function renderExpandContent(forceBottom:Boolean):void {
         var prevScroll:int = this._expandTxt.scrollV;
-        this._headerTitle.text = "战斗日志（共 " + this._statusList.length + " 条）";
+        this._headerTitle.text = "战斗日志（" + this._statusList.length + "）";
         this._expandTxt.htmlText = this.buildJoinedHtml();
         if (forceBottom || this._stickToBottom) {
             this._expandTxt.scrollV = this._expandTxt.maxScrollV;
@@ -292,9 +316,9 @@ public class FightPointPanel extends Sprite {
     private function updateScrollBar():void {
         var g:Object = this._scrollBar.graphics;
         g.clear();
-        var trackH:Number = EXPAND_H - HEADER_H - PAD_BOTTOM - 10;
-        g.beginFill(0x1E293B, 0.85);
-        g.drawRoundRect(0, 0, SCROLL_W, trackH, 3, 3);
+        var trackH:Number = this._expandTxt.height;
+        g.beginFill(0x0B1014, 0.78);
+        g.drawRoundRect(0, 0, SCROLL_W, trackH, 2, 2);
         g.endFill();
 
         var maxV:int = this._expandTxt.maxScrollV;
@@ -302,12 +326,12 @@ public class FightPointPanel extends Sprite {
         var visibleLines:int = Math.max(1, totalLines - maxV + 1);
         var thumbH:Number = maxV <= 1
             ? trackH
-            : Math.max(24, Math.min(trackH, trackH * (visibleLines / totalLines)));
+            : Math.max(20, Math.min(trackH, trackH * (visibleLines / totalLines)));
         var ratio:Number = maxV <= 1 ? 1 : (this._expandTxt.scrollV - 1) / (maxV - 1);
         var thumbY:Number = ratio * (trackH - thumbH);
 
-        g.beginFill(maxV <= 1 ? 0x475569 : 0x38BDF8, 0.9);
-        g.drawRoundRect(0, thumbY, SCROLL_W, thumbH, 3, 3);
+        g.beginFill(maxV <= 1 ? 0x2B5966 : 0x52E5F9, 0.88);
+        g.drawRoundRect(0, thumbY, SCROLL_W, thumbH, 2, 2);
         g.endFill();
     }
 
@@ -318,7 +342,7 @@ public class FightPointPanel extends Sprite {
         if (this._expanded) {
             this.renderExpandContent(true);
         } else {
-            this._headerTitle.text = "战斗日志（共 0 条）";
+            this._headerTitle.text = "战斗日志（0）";
             this._expandTxt.htmlText = "";
         }
     }

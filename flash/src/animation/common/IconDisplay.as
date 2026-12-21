@@ -73,22 +73,22 @@ public class IconDisplay extends Sprite {
         if (_useScale) {
             if (!isNaN(_scaleX)) _icon.scaleX = _scaleX;
             if (!isNaN(_scaleY)) _icon.scaleY = _scaleY;
-        } else if (!isNaN(_maxWidth)) {
-            if (_url && (
-                _url.indexOf("item/feature/icon/") !== -1 ||
-                _url.indexOf("item/emblem/icon/") !== -1 ||
-                _url.indexOf("item/pet/icon/") !== -1
-            )) {
-                var fitW:Number = Math.min(_maxWidth, 26);
-                var fitH:Number = Math.min(_maxHeight, 26);
-                DisplayObjectUtil.setSize(_icon, fitW, fitH);
-                var b:Rectangle = _icon.getBounds(this);
-                if (b.width > 0 && b.height > 0) {
-                    _icon.x += (_maxWidth - b.width) / 2 - b.left;
-                    _icon.y += (_maxHeight - b.height) / 2 - b.top;
-                }
-            } else {
-                DisplayObjectUtil.setSize(_icon, _maxWidth, _maxHeight);
+        } else {
+            fitIcon();
+        }
+    }
+
+    private function fitIcon():void {
+        if (!_icon || isNaN(_maxWidth)) {
+            return;
+        }
+        DisplayObjectUtil.setSize(_icon, _maxWidth, _maxHeight);
+        // CroppedMovieClip 已通过 scrollRect 对齐到 (0, 0, width, height)，getBounds 会忽略 scrollRect，故跳过
+        if (!(_icon is CroppedMovieClip)) {
+            var b:Rectangle = _icon.getBounds(this);
+            if (b.width > 0 && b.height > 0) {
+                _icon.x += (_maxWidth - b.width) / 2 - b.left;
+                _icon.y += (_maxHeight - b.height) / 2 - b.top;
             }
         }
     }
@@ -101,9 +101,7 @@ public class IconDisplay extends Sprite {
         this._useScale = false;
         this._maxWidth = param1;
         this._maxHeight = param2;
-        if (_icon) {
-            DisplayObjectUtil.setSize(_icon, _maxWidth, _maxHeight);
-        }
+        fitIcon();
     }
 
     public function setScale(scaleX:Number, scaleY:Number):void {

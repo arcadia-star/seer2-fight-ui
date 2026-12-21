@@ -16,7 +16,6 @@ public class FrameData {
     public var hpChanges:Array;
     public var angerPayment:Object;
     public var logs:Vector.<String>;
-    public var logsReset:Boolean;
 
     public static function from(obj:Object):FrameData {
         var target:FrameData = new FrameData();
@@ -31,7 +30,6 @@ public class FrameData {
         target.hpChanges = obj.hpChanges ? obj.hpChanges.slice() : null;
         target.angerPayment = cloneAngerPayment(obj.angerPayment);
         target.logs = transString(obj.logs);
-        target.logsReset = Boolean(obj.logsReset);
         return target;
     }
 
@@ -48,7 +46,6 @@ public class FrameData {
         target.hpChanges = obj.hpChanges ? obj.hpChanges.slice() : null;
         target.angerPayment = cloneAngerPayment(obj.angerPayment);
         target.logs = cloneString(obj.logs);
-        target.logsReset = obj.logsReset;
         return target;
     }
 
