@@ -12,6 +12,7 @@ import flash.events.Event;
 import flash.text.TextField;
 import flash.text.TextFormat;
 import flash.utils.clearInterval;
+import flash.utils.getTimer;
 import flash.utils.setInterval;
 
 import ui.splash.UI_FightLoading;
@@ -24,6 +25,9 @@ import utils.an.DisplayUtil;
 public class ArenaLoadingBar extends Sprite {
 
 
+    private static const MIN_OPENING_MS:int = 2500;
+
+    private const _openedAt:int = getTimer();
     private var _resourcesReady:Boolean;
 
     private var _loadingBar:MovieClip;
@@ -157,7 +161,7 @@ public class ArenaLoadingBar extends Sprite {
     }
 
     private function onDisplay(event:Event):void {
-        // 头像随整个开场界面显示和移除，只等待尚未就绪的资源。
+        // 头像随整个开场界面显示和移除。
         addEventListener(Event.ENTER_FRAME, tryVanish);
         tryVanish();
     }
@@ -168,7 +172,7 @@ public class ArenaLoadingBar extends Sprite {
     }
 
     private function tryVanish(event:Event = null):void {
-        if (!_resourcesReady) return;
+        if (!_resourcesReady || getTimer() - _openedAt < MIN_OPENING_MS) return;
         for each (var portrait:IconDisplay in _portraits) {
             if (portrait.loading) return;
         }
