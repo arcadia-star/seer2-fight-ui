@@ -33,7 +33,7 @@ export default defineConfig({
         viteStaticCopy({
             targets: [
                 {
-                    src: 'node_modules/@ruffle-rs/ruffle/**/*',
+                    src: 'node_modules/@ukuq/ruffle/**/*',
                     dest: 'ruffle'
                 }
             ]
