@@ -120,3 +120,16 @@ jobs:
             --notes-file release-notes.md \
             --prerelease --draft
           gh release edit "$RELEASE_TAG" --draft=false
+
+      - name: Upload FramePlayer.swf to FileBrowser Quantum
+        if: github.repository == 'arcadia-star/seer2-fight-ui'
+        uses: arcadia-star/filebrowser-quantum-upload-action@v1
+        with:
+          url: ${{ secrets.FB_URL }}
+          username: ${{ secrets.FB_USERNAME }}
+          password: ${{ secrets.FB_PASSWORD }}
+          token: ${{ secrets.FB_TOKEN }}
+          source: ${{ vars.FB_SOURCE || secrets.FB_SOURCE }}
+          local-file: flash/out/FramePlayer.swf
+          remote-path: /res/ui/FramePlayer.swf
+          min-bytes: 102400
