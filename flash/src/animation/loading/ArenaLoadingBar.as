@@ -126,8 +126,8 @@ public class ArenaLoadingBar extends Sprite {
     }
 
     private function setFighterInfo(frame:MovieClip, team:TeamData):void {
-        setLabel(frame.nameTxt, team.master.name);
-        setLabel(frame.levelTxt, team.master.level.toString());
+        setLabel(frame.detailTxt.nameTxt, team.master.name);
+        setLabel(frame.detailTxt.levelTxt, team.master.level.toString());
         addIcons(team.master, new PetIconDisplay(), frame.iconHolder, frame.typeHolder);
         frame.subBorder.visible = team.slave != null;
         if (team.slave) {

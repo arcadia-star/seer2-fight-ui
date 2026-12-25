@@ -28,6 +28,8 @@ public dynamic class SkillButton extends MovieClip implements ISkillButton {
         this._typeIcon = new IconDisplay();
         typeIcon.addChild(this._typeIcon);
         this._typeIcon.setScale(1, 1);
+        this._typeIcon.mouseChildren = false;
+        this._typeIcon.mouseEnabled = false;
         DisplayObjectUtil.disableSprite(typeIcon);
     }
 
