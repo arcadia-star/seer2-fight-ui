@@ -10,12 +10,15 @@ public dynamic class UI_FightLoading_An extends MovieClip {
 
     public function UI_FightLoading_An() {
         super();
-        addFrameScript(39, this.frame40, 79, this.frame80, 80, this.frame81);
+        addFrameScript(24, this.frame25, 39, this.frame40, 79, this.frame80, 80, this.frame81);
+    }
+
+    internal function frame25():* {
+        dispatchEvent(new Event("display", true));
     }
 
     internal function frame40():* {
         stop();
-        dispatchEvent(new Event("display", true));
     }
 
     internal function frame80():* {

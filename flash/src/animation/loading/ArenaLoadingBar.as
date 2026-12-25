@@ -24,11 +24,17 @@ import utils.an.DisplayUtil;
 
 public class ArenaLoadingBar extends Sprite {
 
+    private static const MIN_OPENING_MS:int = 1500;
 
-    private static const MIN_OPENING_MS:int = 2500;
+    private var _openedAt:int;
 
-    private const _openedAt:int = getTimer();
     private var _resourcesReady:Boolean;
+
+    private var _displayed:Boolean;
+
+    private var _leftTeam:TeamData;
+
+    private var _rightTeam:TeamData;
 
     private var _loadingBar:MovieClip;
 
@@ -53,11 +59,21 @@ public class ArenaLoadingBar extends Sprite {
     }
 
     public function initData(left:TeamData, right:TeamData, tips:Vector.<String>):void {
-        setFighterInfo(_animation.leftFighterFrame, left);
-        setFighterInfo(_animation.rightFighterFrame, right);
+        _leftTeam = left;
+        _rightTeam = right;
         this._tipList = tips;
         this._curIndex = -1;
         this.updateTip();
+        _animation.leftFighterFrame.subBorder.visible = left.slave != null;
+        _animation.rightFighterFrame.subBorder.visible = right.slave != null;
+        if (_displayed) applyFighterInfo();
+    }
+
+    // 队伍信息、头像推迟到 display 事件后填充。
+    private function applyFighterInfo():void {
+        if (_leftTeam == null) return;
+        setFighterInfo(_animation.leftFighterFrame, _leftTeam);
+        setFighterInfo(_animation.rightFighterFrame, _rightTeam);
     }
 
     private function initialize():void {
@@ -90,6 +106,8 @@ public class ArenaLoadingBar extends Sprite {
         this.updateTip();
         this._tipInterval = setInterval(updateTip, 3000);
         addChild(this._TipTxt);
+        _animation.leftFighterFrame.detailTxt.visible = false;
+        _animation.rightFighterFrame.detailTxt.visible = false;
     }
 
     private function RGB(param1:uint, param2:uint, param3:uint):uint {
@@ -126,8 +144,9 @@ public class ArenaLoadingBar extends Sprite {
     }
 
     private function setFighterInfo(frame:MovieClip, team:TeamData):void {
-        setLabel(frame.nameTxt, team.master.name);
-        setLabel(frame.levelTxt, team.master.level.toString());
+        frame.detailTxt.visible = true;
+        setLabel(frame.detailTxt.nameTxt, team.master.name);
+        setLabel(frame.detailTxt.levelTxt, team.master.level.toString());
         addIcons(team.master, new PetIconDisplay(), frame.iconHolder, frame.typeHolder);
         frame.subBorder.visible = team.slave != null;
         if (team.slave) {
@@ -161,6 +180,10 @@ public class ArenaLoadingBar extends Sprite {
     }
 
     private function onDisplay(event:Event):void {
+        if (_displayed) return;
+        _displayed = true;
+        _openedAt = getTimer();
+        applyFighterInfo();
         // 头像随整个开场界面显示和移除。
         addEventListener(Event.ENTER_FRAME, tryVanish);
         tryVanish();
@@ -179,6 +202,8 @@ public class ArenaLoadingBar extends Sprite {
 
         removeEventListener(Event.ENTER_FRAME, tryVanish);
         updateProgress(100);
+        _animation.leftFighterFrame.detailTxt.visible = false;
+        _animation.rightFighterFrame.detailTxt.visible = false;
         _animation.gotoAndPlay("vanish");
     }
 
