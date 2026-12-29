@@ -222,6 +222,11 @@ public class FramePlayer extends Sprite {
         }, 1000);
     }
 
+    // 仅影响下一次技能动作；正在播放的 MovePlayer 保留创建时的模式。
+    public function updateAnimationMode(mode:String):void {
+        petLayer.animationTimeMode = mode === "time";
+    }
+
     public function updateUiStyle(uiStyle:int):void {
         uiLayer.updateUiStyle(uiStyle);
     }

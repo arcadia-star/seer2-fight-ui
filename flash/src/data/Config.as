@@ -9,6 +9,7 @@ public class Config {
     public var silence:Boolean;
     public var loading:Boolean;
     public var playUrl:String;
+    public var animationMode:String;
 
     public static var isHttps:Boolean;
     public static var redirectRes:Boolean;
@@ -25,6 +26,7 @@ public class Config {
         config.silence = params["silence"] || false;
         config.loading = params["loading"] || false;
         config.playUrl = params["playUrl"];
+        config.animationMode = params["animationMode"] === "time" ? "time" : "frame";
         isHttps = loaderInfo.loaderURL.slice(0, HTTPS.length) === HTTPS;
         return config;
     }

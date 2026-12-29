@@ -26,6 +26,7 @@ export function FightPlayer({ ruffleRef, frames, idx, onChangeIdx }: FightPlayer
                 console.log('frame is null');
                 return;
             }
+            playerEl.callFlash('updateAnimationMode', frames.animationMode === 'time' ? 'time' : 'frame');
             playerEl.callFlash('updateUiStyle', frames.uiStyle);
             playerEl.callFlash('updateGlobalSound', frames.globalVolume);
             playerEl.callFlash('updateMapSound', frames.mapVolume);

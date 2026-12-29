@@ -244,6 +244,19 @@ export function FramesEditor() {
                         </Select>
                     </div>
                     <div className="space-y-1.5">
+                        <Label className="text-xs">精灵动作播放模式</Label>
+                        <Select
+                            value={data.animationMode === 'time' ? 'time' : 'frame'}
+                            onValueChange={(v) => setData({ ...data, animationMode: v === 'time' ? 'time' : 'frame' })}
+                        >
+                            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="frame">帧事件（默认）</SelectItem>
+                                <SelectItem value="time">时间推进（25fps）</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="space-y-1.5">
                         <Label className="text-xs">全局音量</Label>
                         <Input
                             type="number"

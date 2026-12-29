@@ -46,6 +46,7 @@ export type Frames = {
     uiStyle: UiStyle;
     globalVolume: int;
     mapVolume: int;
+    animationMode?: "frame" | "time";
     frames?: Frame[];
 };
 export type BaseFrame = {

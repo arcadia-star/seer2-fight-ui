@@ -3,6 +3,7 @@ public class FramesData {
     public var uiStyle:int;
     public var globalVolume:int;
     public var mapVolume:int;
+    public var animationMode:String;
     public var frames:Vector.<FrameData>;
 
     public static function from(obj:Object):FramesData {
@@ -10,6 +11,7 @@ public class FramesData {
         target.uiStyle = obj.uiStyle;
         target.globalVolume = obj.globalVolume;
         target.mapVolume = obj.mapVolume;
+        target.animationMode = obj.animationMode == null ? null : String(obj.animationMode);
         target.frames = transFrame(obj.frames);
         return target;
     }
