@@ -1,7 +1,9 @@
 package {
 import animation.pet.PetActionClock;
 import animation.pet.PetActionPlayer;
+import enums.AnimationMode;
 import enums.FighterActionType;
+import data.pet.FramesData;
 import flash.display.MovieClip;
 import flash.display.Sprite;
 import flash.events.Event;
@@ -24,6 +26,20 @@ public class PetActionTimeModeTest extends Sprite {
 
     private function begin(event:Event):void {
         removeEventListener(Event.ADDED_TO_STAGE, begin);
+        assert(AnimationMode.DEFAULT == 0 && AnimationMode.TIME == 1 && AnimationMode.FRAME == 2, "numeric contract");
+        assert(!AnimationMode.isTime(AnimationMode.DEFAULT), "default frame mode");
+        assert(AnimationMode.isTime(AnimationMode.TIME), "explicit time mode");
+        assert(!AnimationMode.isTime(AnimationMode.FRAME), "explicit frame mode");
+        assert(AnimationMode.from("1") == AnimationMode.TIME, "FlashVars time");
+        assert(AnimationMode.from("2") == AnimationMode.FRAME, "FlashVars frame");
+        assert(AnimationMode.from("0") == AnimationMode.DEFAULT, "FlashVars default");
+        assert(AnimationMode.from(null) == AnimationMode.DEFAULT, "missing mode");
+        assert(AnimationMode.from(99) == AnimationMode.DEFAULT, "invalid mode");
+        assert(FramesData.from({}).animationMode == AnimationMode.DEFAULT, "legacy replay");
+        assert(FramesData.from({}, AnimationMode.TIME).animationMode == AnimationMode.TIME, "replay inherits config");
+        assert(FramesData.from({animationMode: 0}, AnimationMode.TIME).animationMode == AnimationMode.DEFAULT, "explicit zero overrides config");
+        assert(FramesData.from({animationMode: 1}).animationMode == AnimationMode.TIME, "replay time");
+        assert(FramesData.from({animationMode: 2}, AnimationMode.TIME).animationMode == AnimationMode.FRAME, "replay frame");
         assert(PetActionClock.frameAt(1, 10, 0) == 1, "start");
         assert(PetActionClock.frameAt(1, 10, 39) == 1, "39ms");
         assert(PetActionClock.frameAt(1, 10, 40) == 2, "40ms");

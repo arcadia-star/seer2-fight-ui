@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useRef } from 'react';
-import { EndFrame, EventFrame, Frame, Frames, MoveFrame, SleepFrame, UiStyle } from '@/types';
+import { AnimationMode, EndFrame, EventFrame, Frame, Frames, MoveFrame, SleepFrame, UiStyle } from '@/types';
 import { FrameEditor, getFrameKind } from '@/editors/FrameEditor';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -60,6 +60,21 @@ const uiStyleOptions = [
     {
         value: UiStyle.Double2v1,
         label: '2v1',
+    },
+];
+
+const animationModeOptions = [
+    {
+        value: AnimationMode.Default,
+        label: '默认',
+    },
+    {
+        value: AnimationMode.Time,
+        label: '时间推进（25fps）',
+    },
+    {
+        value: AnimationMode.Frame,
+        label: '帧事件',
     },
 ];
 
@@ -187,6 +202,9 @@ export function FramesEditor() {
             }
             setData({
                 ...parsed,
+                animationMode: parsed.animationMode === AnimationMode.Time || parsed.animationMode === AnimationMode.Frame
+                    ? parsed.animationMode
+                    : AnimationMode.Default,
                 frames: importedFrames,
             });
             setSelectedIndex(null);
@@ -246,13 +264,23 @@ export function FramesEditor() {
                     <div className="space-y-1.5">
                         <Label className="text-xs">精灵动作播放模式</Label>
                         <Select
-                            value={data.animationMode === 'time' ? 'time' : 'frame'}
-                            onValueChange={(v) => setData({ ...data, animationMode: v === 'time' ? 'time' : 'frame' })}
+                            value={'' + (data.animationMode || AnimationMode.Default)}
+                            onValueChange={(v) =>
+                                setData({
+                                    ...data,
+                                    animationMode: Number(v) || AnimationMode.Default,
+                                })
+                            }
                         >
-                            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                            <SelectTrigger className="w-full">
+                                <SelectValue />
+                            </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="frame">帧事件（默认）</SelectItem>
-                                <SelectItem value="time">时间推进（25fps）</SelectItem>
+                                {animationModeOptions.map((opt) => (
+                                    <SelectItem key={opt.value} value={'' + opt.value}>
+                                        {opt.label}
+                                    </SelectItem>
+                                ))}
                             </SelectContent>
                         </Select>
                     </div>
