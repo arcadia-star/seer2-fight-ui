@@ -1,5 +1,4 @@
 package animation.pet {
-import animation.ext.ImgPet;
 import animation.ext.S1Pet;
 import enums.FighterActionType;
 import ui.PetFallback;
@@ -30,7 +29,6 @@ public class PetActionPlayer {
     public function PetActionPlayer(pet:MovieClip, timeDriven:Boolean = false) {
         this.pet = pet;
         _timeDriven = timeDriven;
-        if (pet is ImgPet) ImgPet(pet).timeDriven = timeDriven;
     }
 
     public function get timeDriven():Boolean {
@@ -40,10 +38,6 @@ public class PetActionPlayer {
     public function set timeDriven(value:Boolean):void {
         if (_timeDriven === value) return;
         _timeDriven = value;
-        if (pet is ImgPet) {
-            ImgPet(pet).timeDriven = value;
-            return;
-        }
         if (!loopIdle) return;
         // 待机循环即时切换驱动方式；进行中的一次性动作保留开始时的模式。
         if (value) {
@@ -70,10 +64,6 @@ public class PetActionPlayer {
     public function setPose(label:String):void {
         if (!label) return;
         label = resolveLabel(label);
-        if (pet is ImgPet) {
-            ImgPet(pet).setPose(label);
-            return;
-        }
         var hold:Boolean = FighterActionType.stopAtLastFrame().indexOf(label) >= 0;
         var idle:Boolean = label === FighterActionType.IDLE && !(pet is S1Pet);
         if (hold && pet.currentFrameLabel === label) return;
@@ -101,10 +91,6 @@ public class PetActionPlayer {
 
     private function begin(label:String, done:Function, onProgress:Function,
                            hurt:Boolean, watchHit:Boolean):void {
-        if (pet is ImgPet) {
-            ImgPet(pet).playAction(label, done, onProgress);
-            return;
-        }
         cancel();
         complete = done;
         update = onProgress;
@@ -146,7 +132,7 @@ public class PetActionPlayer {
                 S1Pet(pet).pollHit(clip);
                 if (action !== clip) return;
             }
-            if (update != null) update(clip.currentFrame, clip.totalFrames);
+            if (update != null) update(clip);
             if (action !== clip) return;
             if (holdLast && clip.currentFrame >= clip.totalFrames) {
                 clip.stop();
@@ -179,7 +165,7 @@ public class PetActionPlayer {
             return;
         }
 
-        if (update != null) update(clip.currentFrame, clip.totalFrames);
+        if (update != null) update(clip);
         if (action !== clip || clip.currentFrame < clip.totalFrames) return;
 
         clip.stop();
@@ -213,7 +199,7 @@ public class PetActionPlayer {
         if (target > total) target = total;
         if (target > lastFrame) {
             if (!advanceTo(clip, target)) return;
-            if (update != null) update(clip.currentFrame, clip.totalFrames);
+            if (update != null) update(clip);
             if (action !== clip) return;
         } else {
             clip.stop();
@@ -254,10 +240,6 @@ public class PetActionPlayer {
     }
 
     public function cancel():void {
-        if (pet is ImgPet) {
-            ImgPet(pet).cancelAction();
-            return;
-        }
         pet.removeEventListener(Event.EXIT_FRAME, onReady);
         if (pet is S1Pet) S1Pet(pet).cancelAction();
         if (action) {
