@@ -7,6 +7,8 @@ import animation.layer.PetLayer;
 import animation.layer.SoundLayer;
 import animation.layer.UILayer;
 
+import data.donotmodify.BuildVersion;
+
 import data.pet.EndData;
 import data.pet.FrameData;
 
@@ -251,6 +253,10 @@ public class FramePlayer extends Sprite {
 
     public function updateAutoFightStatus(show:Boolean):void {
         uiLayer.updateAutoFightStatus(show);
+    }
+
+    public function buildVersion():String {
+        return BuildVersion.BuildVersion;
     }
 }
 }

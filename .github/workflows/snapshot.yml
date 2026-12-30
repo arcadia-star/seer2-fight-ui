@@ -43,6 +43,9 @@ jobs:
         run: |
           set -euo pipefail
           export AIR_SDK_HOME="$AIR_HOME"
+          build_version=$(TZ='Asia/Shanghai' date +'%Y-%m-%d_%H:%M:%S')
+          sed -i "s/#BuildVersion#/${build_version}/g" "flash/src/data/donotmodify/BuildVersion.as"
+          grep -q "${build_version}" "flash/src/data/donotmodify/BuildVersion.as"
           mkdir -p public/demo
           # Remove tracked outputs to ensure only freshly compiled files are published.
           rm -f public/FightPlayer.swf public/demo/DemoPlayer.swf public/FallbackFont.swf flash/out/FramePlayer.swf
