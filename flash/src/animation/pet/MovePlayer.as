@@ -68,9 +68,8 @@ public class MovePlayer {
         var useEvent:Boolean = move.hits[0].frame === 0 && !(model.clip is PetFallback);
         if (useEvent) model.clip.addEventListener("hit", onNativeHit);
         model.player.play(label, finishAttack, useEvent ? null : onAttackFrame);
-        if (label === FighterActionType.ATK_SPE && model.clip is ImgPet) {
-            var image:ImgPet = ImgPet(model.clip);
-            image.configureSpecialEffect(defender.model.clip.getBounds(image), move.hits);
+        if (model.clip is ImgPet) {
+            ImgPet(model.clip).configureAttackEffects(move.hits, !move.effectUrl, move.miss > 0);
         }
     }
 
@@ -121,7 +120,7 @@ public class MovePlayer {
 
     private function onHit(damage:int, moreInPoint:Boolean):void {
         remaining--;
-        if (attacker.model.clip is ImgPet) ImgPet(attacker.model.clip).pulseImpact(move.miss <= 0);
+        if (attacker.model.clip is ImgPet) ImgPet(attacker.model.clip).pulseImpact();
         if (notify != null) notify(Events.frameMoveHit());
         if (first) playHitStart();
         if (!remaining) fgLayer.playSkillEffect(move.effectUrl, attacker.side);

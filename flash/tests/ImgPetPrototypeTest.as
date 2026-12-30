@@ -80,15 +80,21 @@ public class ImgPetPrototypeTest extends Sprite {
             if (label === FighterActionType.BLANK) assert(!body.visible,"blank invisible");
             if (label === FighterActionType.DEAD) assert(body.alpha<.25,"death fade holds");
             if (label === FighterActionType.ATK_SPE) {
-                assert(maxEffectWidth >= 180 && maxEffectHeight >= 100,"special wave has substantial two-dimensional visible area");
+                assert(maxEffectWidth >= 180 && maxEffectHeight >= 100,"native special effect has substantial visible area");
             }
+            if (label === FighterActionType.ATK_PHY || label === FighterActionType.ATK_BUF ||
+                label === FighterActionType.ATK_POW || label === FighterActionType.UNDER_ATK ||
+                label === FighterActionType.UNDER_ULTRA || label === FighterActionType.MISS) {
+                assert(maxEffectWidth > 20 && maxEffectHeight > 20,"native effect rendered: "+label);
+            }
+            assert(pet.getChildAt(2).getBounds(pet).isEmpty(),"effect cleared at completion: "+label);
             rows.push({label:label,mode:mode,frames:frameCount,ms:getTimer()-began,transforms:unique,hits:hits,
                 effectWidth:maxEffectWidth,effectHeight:maxEffectHeight});
             setTimeout(function():void { assert(doneCount == 1,label+" done once");step(); },30);
         },function(progress:Object):void {
             assert(progress.currentFrame>=last,label+" monotonic frames");
             last=progress.currentFrame;frameCount=progress.totalFrames;seen[pose()]=true;
-            if (label === FighterActionType.ATK_SPE) {
+            if (label !== FighterActionType.BLANK) {
                 var bounds:Rectangle = pet.getChildAt(2).getBounds(pet);
                 maxEffectWidth=Math.max(maxEffectWidth,bounds.width);
                 maxEffectHeight=Math.max(maxEffectHeight,bounds.height);
