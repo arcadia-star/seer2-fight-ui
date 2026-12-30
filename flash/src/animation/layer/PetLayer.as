@@ -1,5 +1,6 @@
 package animation.layer {
 import animation.event.Events;
+import animation.ext.ImgPet;
 import animation.ext.S1Pet;
 import animation.pet.MovePlayer;
 import animation.pet.PetModel;
@@ -209,6 +210,7 @@ public class PetLayer extends Sprite {
     private static function retire(clip:MovieClip):void {
         TweenLite.killTweensOf(clip);
         if (clip is S1Pet) S1Pet(clip).cancelAction();
+        else if (clip is ImgPet) ImgPet(clip).cancelAction();
         // PPAPI 在换宠、退场时调用原生 stopAllMovieClips 会崩溃。
         DisplayUtil.stopAllMovieClip(clip);
         if (clip.parent) clip.parent.removeChild(clip);

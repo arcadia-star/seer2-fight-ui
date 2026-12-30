@@ -1,5 +1,6 @@
 package animation.pet {
 import animation.event.Events;
+import animation.ext.ImgPet;
 import animation.layer.BackLayer;
 import animation.layer.FrontLayer;
 import animation.layer.SoundLayer;
@@ -10,7 +11,6 @@ import data.pet.PetData;
 import enums.FightSide;
 import enums.FighterActionType;
 import enums.SkillCategoryName;
-import flash.display.MovieClip;
 import flash.events.Event;
 import flash.utils.clearTimeout;
 import flash.utils.setTimeout;
@@ -37,6 +37,7 @@ public class MovePlayer {
     private var remaining:int;
     private var first:Boolean = true;
     private var pending:int = 2;
+    private var cancelled:Boolean;
     private const timers:Array = [];
 
     public function MovePlayer(bg:BackLayer, fg:FrontLayer, sound:SoundLayer) {
@@ -66,36 +67,45 @@ public class MovePlayer {
         var model:PetModel = attacker.model;
         var useEvent:Boolean = move.hits[0].frame === 0 && !(model.clip is PetFallback);
         if (useEvent) model.clip.addEventListener("hit", onNativeHit);
+        if (model.clip is ImgPet) {
+            ImgPet(model.clip).prepareAttack(move.hits, !move.effectUrl, move.miss > 0);
+        }
         model.player.play(label, finishAttack, useEvent ? null : onAttackFrame, useEvent);
     }
 
     private function onNativeHit(event:Event):void {
+        if (cancelled) return;
         attacker.model.clip.removeEventListener("hit", onNativeHit);
         attacker.model.player.stopStepping();
         playPoint(move.hits[nextHit++].damages);
     }
 
-    private function onAttackFrame(action:MovieClip):void {
+    private function onAttackFrame(current:int, total:int):void {
         var points:Array = move.hits;
         var fallback:PetFallback = attacker.model.clip as PetFallback;
-        while (nextHit < points.length) {
+        var image:ImgPet = attacker.model.clip as ImgPet;
+        while (!cancelled && nextHit < points.length) {
             var frame:int = points[nextHit].frame;
-            if (fallback) {
-                frame = points.length == 1 ? fallback.hitFrame(action)
-                    : Math.ceil((nextHit + 1) * action.totalFrames / (points.length + 1));
+            if (image) {
+                frame = image.mappedHitFrame(points, nextHit);
+            } else if (fallback) {
+                frame = points.length == 1 ? fallback.hitFrame(total)
+                    : Math.ceil((nextHit + 1) * total / (points.length + 1));
             }
-            if (frame > action.totalFrames) {
+            if (frame > total) {
                 cancel();
-                throw new RangeError("打击帧 " + frame + " 超出动作总帧数 " + action.totalFrames);
+                throw new RangeError("打击帧 " + frame + " 超出动作总帧数 " + total);
             }
-            if (frame > action.currentFrame) break;
+            if (frame > current) break;
             playPoint(points[nextHit++].damages);
         }
     }
 
     private function finishAttack():void {
+        if (cancelled) return;
         // 单点模型没有派发原生命中事件时，沿用收招命中的规则。
         if (nextHit == 0) onNativeHit(null);
+        if (cancelled) return;
         attacker.model.player.setPose(source.pose);
         partDone();
     }
@@ -105,16 +115,20 @@ public class MovePlayer {
         playNext();
 
         function playNext():void {
+            if (cancelled) return;
             var damage:int = damages[index++];
             var more:Boolean = index < damages.length;
             onHit(damage, more);
-            if (more) timers.push(setTimeout(playNext, COMBO_INTERVAL_MS));
+            if (!cancelled && more) timers.push(setTimeout(playNext, COMBO_INTERVAL_MS));
         }
     }
 
     private function onHit(damage:int, moreInPoint:Boolean):void {
+        if (cancelled) return;
         remaining--;
+        if (attacker.model.clip is ImgPet) ImgPet(attacker.model.clip).pulseImpact();
         if (notify != null) notify(Events.frameMoveHit());
+        if (cancelled) return;
         if (first) playHitStart();
         if (!remaining) fgLayer.playSkillEffect(move.effectUrl, attacker.side);
 
@@ -133,19 +147,28 @@ public class MovePlayer {
     }
 
     private function finishHurt():void {
+        if (cancelled) return;
         defender.model.player.setPose(target.pose);
         if (!remaining) partDone();
     }
 
     private function partDone():void {
-        if (--pending === 0) Utils.async(complete);
+        if (cancelled) return;
+        if (--pending === 0) Utils.async(function ():void {
+            if (!cancelled && complete != null) complete();
+        });
     }
 
     public function cancel():void {
+        if (cancelled) return;
+        cancelled = true;
         for each (var timer:uint in timers) clearTimeout(timer);
-        attacker.model.clip.removeEventListener("hit", onNativeHit);
-        attacker.model.player.cancel();
-        defender.model.player.cancel();
+        timers.length = 0;
+        if (attacker) {
+            attacker.model.clip.removeEventListener("hit", onNativeHit);
+            attacker.model.player.cancel();
+        }
+        if (defender) defender.model.player.cancel();
     }
 
     private function playHitStart():void {

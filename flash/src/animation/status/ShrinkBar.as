@@ -25,22 +25,26 @@ internal class ShrinkBar extends Sprite {
         this.initAtPercent(0);
     }
 
+    private function frameForPercent(param1:Number):int {
+        var total:int = Math.max(1, this._bar.totalFrames);
+        var clamped:Number = isNaN(param1) ? 0 : Math.max(0, Math.min(1, param1));
+        var frame:int = int(total - clamped * (total - 1));
+        return Math.max(1, Math.min(total, frame));
+    }
+
     public function initAtPercent(param1:Number):void {
         this.stopPlayBar();
-        this._targetFrameNum = int(this._bar.totalFrames - param1 * (this._bar.totalFrames - 1));
-        if (this._targetFrameNum > this._bar.totalFrames) {
-            this._targetFrameNum = this._bar.totalFrames;
-        }
+        this._targetFrameNum = this.frameForPercent(param1);
         this._bar.gotoAndStop(this._targetFrameNum);
     }
 
     public function playToPercent(param1:Number):void {
-        this._targetFrameNum = int(this._bar.totalFrames - param1 * (this._bar.totalFrames - 1));
-        this.playTo(this._targetFrameNum);
+        this.playTo(this.frameForPercent(param1));
     }
 
     protected function playTo(param1:int):void {
-        this._targetFrameNum = param1;
+        var total:int = Math.max(1, this._bar.totalFrames);
+        this._targetFrameNum = Math.max(1, Math.min(total, param1));
         if (this._targetFrameNum != this._bar.currentFrame) {
             if (this._targetFrameNum > this._bar.currentFrame) {
                 this._playDirection = 1;
@@ -81,9 +85,12 @@ internal class ShrinkBar extends Sprite {
         if (this._bar != null) {
             _loc2_ = this._bar.currentFrame;
             _loc3_ = _loc2_ + this._playDirection;
-            this._bar.gotoAndStop(_loc3_);
-            if (_loc3_ == this._targetFrameNum) {
+            if ((this._playDirection > 0 && _loc3_ >= this._targetFrameNum) ||
+                (this._playDirection < 0 && _loc3_ <= this._targetFrameNum)) {
+                this._bar.gotoAndStop(this._targetFrameNum);
                 this.stopPlayBar();
+            } else {
+                this._bar.gotoAndStop(_loc3_);
             }
         }
     }

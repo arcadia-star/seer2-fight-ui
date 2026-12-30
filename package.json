@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test tests/unit.test.mjs && node tests/run-flash-tests.mjs",
+    "test:unit": "node --test tests/unit.test.mjs",
+    "test:flash": "node tests/run-flash-tests.mjs",
+    "test:e2e": "node tests/run-e2e-demo.mjs"
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.8",

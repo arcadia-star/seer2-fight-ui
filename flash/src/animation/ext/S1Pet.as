@@ -60,8 +60,12 @@ public class S1Pet extends MovieClip {
             child.gotoAndStop(1);
         } else {
             _action = child;
-            child.addEventListener(Event.ENTER_FRAME, onFrame);
-            child.gotoAndPlay(1);
+            // 先 gotoAndStop(1) 执行完首帧脚本，再 play() 避免首帧自带 stop() 导致卡死。
+            child.gotoAndStop(1);
+            if (_action === child) {
+                child.play();
+                child.addEventListener(Event.ENTER_FRAME, onFrame);
+            }
         }
     }
 
@@ -71,7 +75,7 @@ public class S1Pet extends MovieClip {
         pollHit(child);
         if (child === _action && child.currentFrame == child.totalFrames) {
             cancelAction();
-            child.gotoAndStop(1);
+            child.stop();
         }
     }
 

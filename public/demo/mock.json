@@ -2,35 +2,18 @@
   "uiStyle": 1,
   "globalVolume": 100,
   "mapVolume": 100,
+  "animationMode": 1,
   "frames": [
     {
+      "_name": "双图片精灵入场",
       "start": {
         "tips": [
-          "tips1",
-          "tips2",
-          "tips3"
+          "图片精灵模式演示（ImgPet vs ImgPet）",
+          "支持物理/特殊/属性/必杀/合体、暴击/闪避、多段连击、自定义特效与倒下姿态",
+          "可修改顶层 animationMode (0=原生帧 / 1=时间推进25fps) 对比测试"
         ],
         "urls": [
-          "http://o1.733702.xyz/seer2/res1/pet/fight/1046.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/1047.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/1048.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/1049.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/1050.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/1051.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/1052.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/1053.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/1054.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/1055.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/46.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/47.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/48.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/49.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/50.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/51.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/52.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/53.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/54.swf",
-          "http://o1.733702.xyz/seer2/res/pet/fight/55.swf"
+          "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png"
         ]
       },
       "data": {
@@ -43,15 +26,15 @@
           "pets": [
             {
               "pid": 1,
-              "petIcon": "http://seer.61.com/resource/pet/head/5000.swf",
-              "petSwf": "ext-s1://https://seer.61.com/resource/fightResource/pet/swf/5000.swf",
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
               "petSound": "http://seer2.61.com/res/pet/sound/10.mp3",
-              "name": "PetOne",
+              "name": "蓝鲸一号",
               "level": 100,
               "typeIcon": "internal://UI_PetTypeIcon_1",
               "position": 1,
               "alive": 1,
-              "anger": 30,
+              "anger": 60,
               "maxAnger": 100,
               "hp": 524,
               "maxHp": 534,
@@ -66,7 +49,7 @@
                   "id": 1,
                   "name": "物理",
                   "power": 99,
-                  "anger": 99,
+                  "anger": 20,
                   "category": "物理",
                   "typeIcon": "internal://UI_PetTypeIcon_1",
                   "tips": "This is a <font color=\"#ff0000\">物理</font> tips",
@@ -76,7 +59,7 @@
                   "id": 2,
                   "name": "特殊",
                   "power": 99,
-                  "anger": 99,
+                  "anger": 20,
                   "category": "特殊",
                   "typeIcon": "internal://UI_PetTypeIcon_2",
                   "tips": "This is a <font color=\"#ff0000\">特殊</font> tips",
@@ -85,8 +68,8 @@
                 {
                   "id": 3,
                   "name": "属性",
-                  "power": 99,
-                  "anger": 99,
+                  "power": 0,
+                  "anger": 20,
                   "category": "属性",
                   "typeIcon": "internal://UI_PetTypeIcon_3",
                   "tips": "This is a <font color=\"#ff0000\">属性</font> tips",
@@ -95,7 +78,7 @@
                 {
                   "id": 4,
                   "name": "必杀",
-                  "power": 99,
+                  "power": 150,
                   "anger": 100,
                   "category": "必杀",
                   "typeIcon": "internal://UI_PetTypeIcon_4",
@@ -105,7 +88,7 @@
                 {
                   "id": 5,
                   "name": "合体",
-                  "power": 99,
+                  "power": 160,
                   "anger": 100,
                   "category": "合体_",
                   "typeIcon": "https://seer.61.com/resource/countermark/icon/10100.swf",
@@ -124,15 +107,8 @@
                 {
                   "id": 2,
                   "name": "印记B",
-                  "icon": "ext-img://https://cdn.deepseek.com/chat/icon.png",
+                  "icon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
                   "tips": "This is a <font color=\"#ff0000\">buff</font> tips",
-                  "count": 1
-                },
-                {
-                  "id": 3,
-                  "name": "印记?+-———_!【\uD83D\uDCA0\uD83D\uDE42↔\uFE0F \uD83D\uDE42↕\uFE0F \uD83D\uDC26\uD83D\uDD25 \uD83C\uDF4B\uD83D\uDFE9 \uD83C\uDF44\uD83D\uDFEB ⛓\uFE0F\uD83D\uDCA5 \uD83E\uDDD1\uD83E\uDDD1\uD83E\uDDD2 \uD83E\uDDD1\uD83E\uDDD1\uD83E\uDDD2\uD83E\uDDD2 \uD83E\uDDD1\uD83E\uDDD2 \uD83E\uDDD1\uD83E\uDDD2\uD83E\uDDD2】",
-                  "icon": "?",
-                  "tips": "This is a <font color=\"#ff0000\">?</font> tips",
                   "count": 1
                 }
               ],
@@ -168,20 +144,6 @@
               "icon": "http://seer2.61.com/res/item/pet/icon/200021.swf",
               "tips": "This is a <font color=\"#ff0000\">item</font> tips",
               "count": 9
-            },
-            {
-              "id": 3,
-              "name": "道具C",
-              "icon": "http://seer2.61.com/res/item/pet/icon/200031.swf",
-              "tips": "This is a <font color=\"#ff0000\">item</font> tips",
-              "count": 99
-            },
-            {
-              "id": 4,
-              "name": "道具D",
-              "icon": "http://seer2.61.com/res/item/pet/icon/200062.swf",
-              "tips": "This is a <font color=\"#ff0000\">item</font> tips",
-              "count": 1
             }
           ],
           "capsules": [
@@ -191,56 +153,668 @@
               "icon": "http://seer2.61.com/res/item/pet/icon/200001.swf",
               "tips": "This is a <font color=\"#ff0000\">capsule</font> tips",
               "count": 9
-            },
-            {
-              "id": 6,
-              "name": "捕捉B",
-              "icon": "http://seer2.61.com/res/item/pet/icon/200006.swf",
-              "tips": "This is a <font color=\"#ff0000\">capsule</font> tips",
-              "count": 9
             }
           ]
         },
         "right": {
           "pets": [
             {
-              "pid": 1,
-              "petIcon": "http://seer2.61.com/res/pet/icon/1046.swf",
-              "petSwf": "http://seer2.61.com/res/pet/fight/1046.swf",
+              "pid": 2,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
               "petSound": "http://seer2.61.com/res/pet/sound/1046.mp3",
-              "name": "PetTwo",
+              "name": "蓝鲸二号",
               "level": 100,
-              "typeIcon": "internal://UI_PetTypeIcon_1",
+              "typeIcon": "internal://UI_PetTypeIcon_2",
               "position": 1,
               "alive": 1,
-              "anger": 30,
+              "anger": 60,
               "maxAnger": 100,
               "hp": 524,
               "maxHp": 534,
-              "rate": 200,
-              "atk": -999999,
-              "def": -99999,
-              "spa": -9999,
-              "spd": -999,
-              "spe": -99,
-              "skills": [
-              ],
+              "rate": 100,
+              "atk": 1,
+              "def": 1,
+              "spa": 1,
+              "spd": 1,
+              "spe": 1,
+              "skills": [],
               "buffs": [
                 {
                   "id": 1,
                   "name": "印记A",
                   "icon": "http://seer2.61.com/res/skill/sideEffect/3002.swf",
                   "tips": "This is a <font color=\"#ff0000\">buff</font> tips",
-                  "count": 9
-                },
-                {
-                  "id": 2,
-                  "name": "印记B",
-                  "icon": "http://seer2.61.com/res/skill/sideEffect/3003.swf",
-                  "tips": "This is a <font color=\"#ff0000\">buff</font> tips",
-                  "count": 1
+                  "count": 3
                 }
               ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "_name": "左侧物理攻击（默认特效）",
+      "logs": [
+        "<font color=\"#ffffff\">[1]</font><font color=\"#00ffff\">蓝鲸一号</font>使用物理攻击（默认特效）"
+      ],
+      "move": {
+        "side": 1,
+        "skill": "深海冲撞",
+        "category": "物理",
+        "critical": 0,
+        "miss": 0,
+        "rate": 100,
+        "soundUrl": "http://seer2.61.com/res/skill/sound/12_3_002.mp3",
+        "effectUrl": "",
+        "hits": [
+          { "frame": 0, "damages": [88] }
+        ]
+      },
+      "data": {
+        "round": 1,
+        "mapSwf": "http://seer2.61.com/res/map/swf/100015.swf",
+        "mapSound": "http://seer2.61.com/res/map/sound/BGM_1002.mp3",
+        "weatherIcon": "internal://UI_WeatherIcon1",
+        "weatherTips": "",
+        "left": {
+          "pets": [
+            {
+              "pid": 1,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/10.mp3",
+              "name": "蓝鲸一号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_1",
+              "position": 1,
+              "alive": 1,
+              "anger": 40,
+              "maxAnger": 100,
+              "hp": 524,
+              "maxHp": 534,
+              "rate": 200,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        },
+        "right": {
+          "pets": [
+            {
+              "pid": 2,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/1046.mp3",
+              "name": "蓝鲸二号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_2",
+              "position": 1,
+              "alive": 1,
+              "anger": 75,
+              "maxAnger": 100,
+              "hp": 436,
+              "maxHp": 534,
+              "rate": 100,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "_name": "右侧特殊暴击（默认特效+重击受击）",
+      "logs": [
+        "<font color=\"#ffffff\">[1]</font><font color=\"#ff9966\">蓝鲸二号</font>使用特殊暴击"
+      ],
+      "move": {
+        "side": 2,
+        "skill": "涌潮光束",
+        "category": "特殊",
+        "critical": 1,
+        "miss": 0,
+        "rate": 200,
+        "soundUrl": "http://seer2.61.com/res/skill/sound/12_3_002.mp3",
+        "effectUrl": "",
+        "hits": [
+          { "frame": 0, "damages": [168] }
+        ]
+      },
+      "data": {
+        "round": 1,
+        "mapSwf": "http://seer2.61.com/res/map/swf/100015.swf",
+        "mapSound": "http://seer2.61.com/res/map/sound/BGM_1002.mp3",
+        "weatherIcon": "internal://UI_WeatherIcon1",
+        "weatherTips": "",
+        "left": {
+          "pets": [
+            {
+              "pid": 1,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/10.mp3",
+              "name": "蓝鲸一号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_1",
+              "position": 1,
+              "alive": 1,
+              "anger": 65,
+              "maxAnger": 100,
+              "hp": 356,
+              "maxHp": 534,
+              "rate": 200,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        },
+        "right": {
+          "pets": [
+            {
+              "pid": 2,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/1046.mp3",
+              "name": "蓝鲸二号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_2",
+              "position": 1,
+              "alive": 1,
+              "anger": 55,
+              "maxAnger": 100,
+              "hp": 436,
+              "maxHp": 534,
+              "rate": 100,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "_name": "左侧属性强化（ATK_BUF）",
+      "logs": [
+        "<font color=\"#ffffff\">[2]</font><font color=\"#00ffff\">蓝鲸一号</font>使用属性强化"
+      ],
+      "move": {
+        "side": 1,
+        "skill": "深海冥想",
+        "category": "属性",
+        "critical": 0,
+        "miss": 0,
+        "rate": 100,
+        "soundUrl": "http://seer2.61.com/res/skill/sound/12_3_002.mp3",
+        "effectUrl": "",
+        "hits": [
+          { "frame": 0, "damages": [0] }
+        ]
+      },
+      "data": {
+        "round": 2,
+        "mapSwf": "http://seer2.61.com/res/map/swf/100015.swf",
+        "mapSound": "http://seer2.61.com/res/map/sound/BGM_1002.mp3",
+        "weatherIcon": "internal://UI_WeatherIcon1",
+        "weatherTips": "",
+        "left": {
+          "pets": [
+            {
+              "pid": 1,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/10.mp3",
+              "name": "蓝鲸一号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_1",
+              "position": 1,
+              "alive": 1,
+              "anger": 100,
+              "maxAnger": 100,
+              "hp": 356,
+              "maxHp": 534,
+              "rate": 200,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        },
+        "right": {
+          "pets": [
+            {
+              "pid": 2,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/1046.mp3",
+              "name": "蓝鲸二号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_2",
+              "position": 1,
+              "alive": 1,
+              "anger": 100,
+              "maxAnger": 100,
+              "hp": 436,
+              "maxHp": 534,
+              "rate": 100,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "_name": "右侧必杀多段连击（mappedHitFrame）",
+      "logs": [
+        "<font color=\"#ffffff\">[2]</font><font color=\"#ff9966\">蓝鲸二号</font>使用多段必杀技"
+      ],
+      "move": {
+        "side": 2,
+        "skill": "深渊鲸落",
+        "category": "必杀",
+        "critical": 0,
+        "miss": 0,
+        "rate": 100,
+        "soundUrl": "http://seer2.61.com/res/skill/sound/12_3_002.mp3",
+        "effectUrl": "",
+        "hits": [
+          { "frame": 27, "damages": [24, 28] },
+          { "frame": 46, "damages": [42] },
+          { "frame": 55, "damages": [56] }
+        ]
+      },
+      "data": {
+        "round": 2,
+        "mapSwf": "http://seer2.61.com/res/map/swf/100015.swf",
+        "mapSound": "http://seer2.61.com/res/map/sound/BGM_1002.mp3",
+        "weatherIcon": "internal://UI_WeatherIcon1",
+        "weatherTips": "",
+        "left": {
+          "pets": [
+            {
+              "pid": 1,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/10.mp3",
+              "name": "蓝鲸一号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_1",
+              "position": 1,
+              "alive": 1,
+              "anger": 100,
+              "maxAnger": 100,
+              "hp": 206,
+              "maxHp": 534,
+              "rate": 200,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        },
+        "right": {
+          "pets": [
+            {
+              "pid": 2,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/1046.mp3",
+              "name": "蓝鲸二号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_2",
+              "position": 1,
+              "alive": 1,
+              "anger": 0,
+              "maxAnger": 100,
+              "hp": 436,
+              "maxHp": 534,
+              "rate": 100,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "_name": "左侧物理闪避（miss 抑制命中后默认特效）",
+      "logs": [
+        "<font color=\"#ffffff\">[3]</font><font color=\"#00ffff\">蓝鲸一号</font>攻击被闪避"
+      ],
+      "move": {
+        "side": 1,
+        "skill": "极速突袭",
+        "category": "物理",
+        "critical": 0,
+        "miss": 1,
+        "rate": 100,
+        "soundUrl": "http://seer2.61.com/res/skill/sound/12_3_002.mp3",
+        "effectUrl": "",
+        "hits": [
+          { "frame": 0, "damages": [0] }
+        ]
+      },
+      "data": {
+        "round": 3,
+        "mapSwf": "http://seer2.61.com/res/map/swf/100015.swf",
+        "mapSound": "http://seer2.61.com/res/map/sound/BGM_1002.mp3",
+        "weatherIcon": "internal://UI_WeatherIcon1",
+        "weatherTips": "",
+        "left": {
+          "pets": [
+            {
+              "pid": 1,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/10.mp3",
+              "name": "蓝鲸一号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_1",
+              "position": 1,
+              "alive": 1,
+              "anger": 80,
+              "maxAnger": 100,
+              "hp": 206,
+              "maxHp": 534,
+              "rate": 200,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        },
+        "right": {
+          "pets": [
+            {
+              "pid": 2,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/1046.mp3",
+              "name": "蓝鲸二号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_2",
+              "position": 1,
+              "alive": 1,
+              "anger": 20,
+              "maxAnger": 100,
+              "hp": 436,
+              "maxHp": 534,
+              "rate": 100,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "_name": "右侧带自定义 effectUrl（抑制默认攻击特效）",
+      "logs": [
+        "<font color=\"#ffffff\">[3]</font><font color=\"#ff9966\">蓝鲸二号</font>使用自定义外部技能特效"
+      ],
+      "move": {
+        "side": 2,
+        "skill": "外部特效光波",
+        "category": "特殊",
+        "critical": 0,
+        "miss": 0,
+        "rate": 100,
+        "soundUrl": "http://seer2.61.com/res/skill/sound/12_3_002.mp3",
+        "effectUrl": "http://seer2.61.com/res/skill/effect/12_1_003.swf",
+        "hits": [
+          { "frame": 0, "damages": [96] }
+        ]
+      },
+      "data": {
+        "round": 3,
+        "mapSwf": "http://seer2.61.com/res/map/swf/100015.swf",
+        "mapSound": "http://seer2.61.com/res/map/sound/BGM_1002.mp3",
+        "weatherIcon": "internal://UI_WeatherIcon1",
+        "weatherTips": "",
+        "left": {
+          "pets": [
+            {
+              "pid": 1,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/10.mp3",
+              "name": "蓝鲸一号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_1",
+              "position": 1,
+              "alive": 1,
+              "anger": 100,
+              "maxAnger": 100,
+              "hp": 110,
+              "maxHp": 534,
+              "rate": 200,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        },
+        "right": {
+          "pets": [
+            {
+              "pid": 2,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/1046.mp3",
+              "name": "蓝鲸二号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_2",
+              "position": 1,
+              "alive": 1,
+              "anger": 0,
+              "maxAnger": 100,
+              "hp": 436,
+              "maxHp": 534,
+              "rate": 100,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "_name": "左侧合体技攻击（INTERCOURSE）",
+      "logs": [
+        "<font color=\"#ffffff\">[4]</font><font color=\"#00ffff\">蓝鲸一号</font>释放合体技"
+      ],
+      "move": {
+        "side": 1,
+        "skill": "双鲸合击",
+        "category": "合体",
+        "critical": 0,
+        "miss": 0,
+        "rate": 200,
+        "soundUrl": "http://seer2.61.com/res/skill/sound/12_3_002.mp3",
+        "effectUrl": "",
+        "hits": [
+          { "frame": 0, "damages": [140] }
+        ]
+      },
+      "data": {
+        "round": 4,
+        "mapSwf": "http://seer2.61.com/res/map/swf/100015.swf",
+        "mapSound": "http://seer2.61.com/res/map/sound/BGM_1002.mp3",
+        "weatherIcon": "internal://UI_WeatherIcon1",
+        "weatherTips": "",
+        "left": {
+          "pets": [
+            {
+              "pid": 1,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/10.mp3",
+              "name": "蓝鲸一号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_1",
+              "position": 1,
+              "alive": 1,
+              "anger": 0,
+              "maxAnger": 100,
+              "hp": 110,
+              "maxHp": 534,
+              "rate": 200,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        },
+        "right": {
+          "pets": [
+            {
+              "pid": 2,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/1046.mp3",
+              "name": "蓝鲸二号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_2",
+              "position": 1,
+              "alive": 1,
+              "anger": 30,
+              "maxAnger": 100,
+              "hp": 296,
+              "maxHp": 534,
+              "rate": 100,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "_name": "右侧补刀击倒左侧（pose: dead）",
+      "logs": [
+        "<font color=\"#ffffff\">[4]</font><font color=\"#ff9966\">蓝鲸二号</font>击倒蓝鲸一号"
+      ],
+      "move": {
+        "side": 2,
+        "skill": "终结撞击",
+        "category": "物理",
+        "critical": 0,
+        "miss": 0,
+        "rate": 100,
+        "soundUrl": "http://seer2.61.com/res/skill/sound/12_3_002.mp3",
+        "effectUrl": "",
+        "hits": [
+          { "frame": 0, "damages": [110] }
+        ]
+      },
+      "data": {
+        "round": 4,
+        "mapSwf": "http://seer2.61.com/res/map/swf/100015.swf",
+        "mapSound": "http://seer2.61.com/res/map/sound/BGM_1002.mp3",
+        "weatherIcon": "internal://UI_WeatherIcon1",
+        "weatherTips": "",
+        "left": {
+          "pets": [
+            {
+              "pid": 1,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/10.mp3",
+              "name": "蓝鲸一号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_1",
+              "position": 1,
+              "alive": 0,
+              "pose": "dead",
+              "anger": 0,
+              "maxAnger": 100,
+              "hp": 0,
+              "maxHp": 534,
+              "rate": 200,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        },
+        "right": {
+          "pets": [
+            {
+              "pid": 2,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/1046.mp3",
+              "name": "蓝鲸二号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_2",
+              "position": 1,
+              "alive": 1,
+              "anger": 40,
+              "maxAnger": 100,
+              "hp": 296,
+              "maxHp": 534,
+              "rate": 100,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "_name": "停留展示倒下姿态",
+      "sleep": 1200
+    },
+    {
+      "_name": "右侧获胜（KO）",
+      "end": {
+        "winner": 2,
+        "alert": 2
+      },
+      "data": {
+        "round": 4,
+        "mapSwf": "http://seer2.61.com/res/map/swf/100015.swf",
+        "mapSound": "http://seer2.61.com/res/map/sound/BGM_1002.mp3",
+        "weatherIcon": "internal://UI_WeatherIcon1",
+        "weatherTips": "",
+        "left": {
+          "pets": [
+            {
+              "pid": 1,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/10.mp3",
+              "name": "蓝鲸一号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_1",
+              "position": 1,
+              "alive": 0,
+              "pose": "dead",
+              "anger": 0,
+              "maxAnger": 100,
+              "hp": 0,
+              "maxHp": 534,
+              "rate": 200,
+              "skills": [],
+              "buffs": []
+            }
+          ]
+        },
+        "right": {
+          "pets": [
+            {
+              "pid": 2,
+              "petIcon": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSwf": "ext-img://https://cdn.jsdelivr.net/gh/arcadia-star/seer2-fight-ui/public/demo/deepseek.png",
+              "petSound": "http://seer2.61.com/res/pet/sound/1046.mp3",
+              "name": "蓝鲸二号",
+              "level": 100,
+              "typeIcon": "internal://UI_PetTypeIcon_2",
+              "position": 1,
+              "alive": 1,
+              "pose": "win",
+              "anger": 40,
+              "maxAnger": 100,
+              "hp": 296,
+              "maxHp": 534,
+              "rate": 100,
+              "skills": [],
+              "buffs": []
             }
           ]
         }
