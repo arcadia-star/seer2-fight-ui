@@ -23,6 +23,7 @@ public class FightPlayer extends Sprite {
         });
 
         Utils.addCallbackJs("playFrame", playFrame);
+        Utils.addCallbackJs("updateAnimationMode", framePlayer.updateAnimationMode);
         Utils.addCallbackJs("updateUiStyle", updateUiStyle);
         Utils.addCallbackJs("updateGlobalSound", updateGlobalSound);
         Utils.addCallbackJs("updateMapSound", updateMapSound);

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useRef } from 'react';
-import { EndFrame, EventFrame, Frame, Frames, MoveFrame, SleepFrame, UiStyle } from '@/types';
+import { AnimationMode, EndFrame, EventFrame, Frame, Frames, MoveFrame, SleepFrame, UiStyle } from '@/types';
 import { FrameEditor, getFrameKind } from '@/editors/FrameEditor';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -60,6 +60,17 @@ const uiStyleOptions = [
     {
         value: UiStyle.Double2v1,
         label: '2v1',
+    },
+];
+
+const animationModeOptions = [
+    {
+        value: AnimationMode.Frame,
+        label: '原生帧',
+    },
+    {
+        value: AnimationMode.Time,
+        label: '时间推进（25fps）',
     },
 ];
 
@@ -185,10 +196,16 @@ export function FramesEditor() {
                 }
                 frame.move = move;
             }
-            setData({
-                ...parsed,
+            const { animationMode: rawAnimationMode, ...rest } = parsed;
+            const imported: Frames = {
+                ...rest,
                 frames: importedFrames,
-            });
+            };
+            if (rawAnimationMode != null) {
+                imported.animationMode =
+                    rawAnimationMode === AnimationMode.Time ? AnimationMode.Time : AnimationMode.Frame;
+            }
+            setData(imported);
             setSelectedIndex(null);
         } catch (e) {
             alert('导入失败：' + (e instanceof Error ? e.message : String(e)));
@@ -236,6 +253,29 @@ export function FramesEditor() {
                             </SelectTrigger>
                             <SelectContent>
                                 {uiStyleOptions.map((opt) => (
+                                    <SelectItem key={opt.value} value={'' + opt.value}>
+                                        {opt.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                        <Label className="text-xs">精灵动作模式</Label>
+                        <Select
+                            value={'' + (data.animationMode ?? AnimationMode.Frame)}
+                            onValueChange={(v) =>
+                                setData({
+                                    ...data,
+                                    animationMode: Number(v) === AnimationMode.Time ? AnimationMode.Time : AnimationMode.Frame,
+                                })
+                            }
+                        >
+                            <SelectTrigger className="w-full">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {animationModeOptions.map((opt) => (
                                     <SelectItem key={opt.value} value={'' + opt.value}>
                                         {opt.label}
                                     </SelectItem>

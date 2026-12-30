@@ -60,21 +60,26 @@ public class S1Pet extends MovieClip {
             child.gotoAndStop(1);
         } else {
             _action = child;
-            child.gotoAndPlay(1);
             child.addEventListener(Event.ENTER_FRAME, onFrame);
+            child.gotoAndPlay(1);
         }
     }
 
     private function onFrame(event:Event):void {
         var child:MovieClip = _action;
-        if (child.hit) {
-            child.hit = false;
-            dispatchEvent(new Event("hit"));
-        }
+        if (!child) return;
+        pollHit(child);
         if (child === _action && child.currentFrame == child.totalFrames) {
             cancelAction();
             child.gotoAndStop(1);
         }
+    }
+
+    public function pollHit(child:MovieClip):Boolean {
+        if (!child || !("hit" in child) || !child["hit"]) return false;
+        child["hit"] = false;
+        dispatchEvent(new Event("hit"));
+        return true;
     }
 
     public function cancelAction():void {

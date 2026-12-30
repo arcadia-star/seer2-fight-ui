@@ -42,10 +42,16 @@ export const enum UiStyle {
     Double2v1 = 3,
 }
 
+export const enum AnimationMode {
+    Frame = 0,
+    Time = 1,
+}
+
 export type Frames = {
     uiStyle: UiStyle;
     globalVolume: int;
     mapVolume: int;
+    animationMode?: AnimationMode;
     frames?: Frame[];
 };
 export type BaseFrame = {

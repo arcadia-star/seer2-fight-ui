@@ -1,6 +1,6 @@
 import { RufflePlayer, RufflePlayerEl } from '@/components/ruffle-player.tsx';
 import { RefObject, useEffect, useRef } from 'react';
-import type { Frames } from '@/types.ts';
+import { AnimationMode, type Frames } from '@/types.ts';
 
 export interface FightPlayerProps {
     ruffleRef: RefObject<RufflePlayerEl | null>;
@@ -26,6 +26,7 @@ export function FightPlayer({ ruffleRef, frames, idx, onChangeIdx }: FightPlayer
                 console.log('frame is null');
                 return;
             }
+            playerEl.callFlash('updateAnimationMode', frames.animationMode ?? AnimationMode.Frame);
             playerEl.callFlash('updateUiStyle', frames.uiStyle);
             playerEl.callFlash('updateGlobalSound', frames.globalVolume);
             playerEl.callFlash('updateMapSound', frames.mapVolume);

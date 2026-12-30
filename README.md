@@ -119,6 +119,7 @@ fight-ui/
 整体数据结构：
 
 - **globalVolume / mapVolume**：全局与地图音量，播放器在每帧前会传给 SWF（如 `updateGlobalSound` / `updateMapSound`）。
+- **animationMode**：可选精灵动作驱动模式，`0` 为原生帧（缺省），`1` 为按 40ms/帧（25fps）时间推进，覆盖待机、攻受、出场、变身及定格姿态；也支持 `updateAnimationMode(mode)` 动态切换。
 - **frames**：上述帧类型组成的数组，顺序即播放顺序；每帧可带 `data`（当前战场快照）、`logs`、`_name` 等公共字段。
 
 编辑器支持从 JSON/JSON5 导入，编辑后可导出为 JSON5 供本仓库播放器或 Flash 使用。

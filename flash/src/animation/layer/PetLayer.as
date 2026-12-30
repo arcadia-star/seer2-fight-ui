@@ -11,6 +11,7 @@ import data.FightPet;
 import data.pet.ChangeData;
 import data.pet.EventData;
 import data.pet.FrameData;
+import data.pet.FramesData;
 import data.pet.PetData;
 
 import enums.FightPosition;
@@ -36,6 +37,7 @@ public class PetLayer extends Sprite {
     public static const RIGHT_MAIN:int = 3;
 
     private var movePlayer:MovePlayer;
+    private var _timeDriven:Boolean = false;
     private var fighters:Vector.<FightPet>;
     private const _requests:Array = [];
 
@@ -64,6 +66,13 @@ public class PetLayer extends Sprite {
         ];
         for each (var fighter:FightPet in fighters) {
             addChild(fighter.slot);
+        }
+    }
+
+    public function setAnimationMode(mode:int):void {
+        _timeDriven = mode === FramesData.ANIMATION_MODE_TIME;
+        for each (var fighter:FightPet in fighters) {
+            if (fighter.model) fighter.model.player.timeDriven = _timeDriven;
         }
     }
 
@@ -261,7 +270,7 @@ public class PetLayer extends Sprite {
         pet.y = fighter.y;
         pet.scaleX = fighter.scaleX;
         pet.scaleY = fighter.scaleY;
-        fighter.model = new PetModel(url, pet);
+        fighter.model = new PetModel(url, pet, _timeDriven);
     }
 
     private function replacePet(fighter:FightPet, petData:PetData, pet:MovieClip, done:Function, notify:Function):void {

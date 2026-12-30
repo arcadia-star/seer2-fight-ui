@@ -48,6 +48,7 @@ public class DemoPlayer extends Sprite {
         addChild(_text);
         Utils.loadText(config.playUrl || "../../public/demo/mock.json", function (data:String):void {
             var framesData:FramesData = FramesData.from(Utils.jsonParse(data));
+            framePlayer.updateAnimationMode(framesData.animationMode);
             framePlayer.updateUiStyle(framesData.uiStyle);
             framePlayer.updateGlobalSound(framesData.globalVolume / 100);
             framePlayer.updateMapSound(framesData.mapVolume / 100);
@@ -71,6 +72,7 @@ public class DemoPlayer extends Sprite {
         var frame:FrameData;
         Utils.loadText(config.playUrl || "../../public/demo/mock.json", function (data:String):void {
             var framesData:FramesData = FramesData.from(Utils.jsonParse(data));
+            framePlayer.updateAnimationMode(framesData.animationMode);
             framePlayer.updateUiStyle(framesData.uiStyle);
             framePlayer.updateGlobalSound(framesData.globalVolume / 100);
             framePlayer.updateMapSound(framesData.mapVolume / 100);

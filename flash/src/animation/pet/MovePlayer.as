@@ -66,11 +66,12 @@ public class MovePlayer {
         var model:PetModel = attacker.model;
         var useEvent:Boolean = move.hits[0].frame === 0 && !(model.clip is PetFallback);
         if (useEvent) model.clip.addEventListener("hit", onNativeHit);
-        model.player.play(label, finishAttack, useEvent ? null : onAttackFrame);
+        model.player.play(label, finishAttack, useEvent ? null : onAttackFrame, useEvent);
     }
 
     private function onNativeHit(event:Event):void {
         attacker.model.clip.removeEventListener("hit", onNativeHit);
+        attacker.model.player.stopStepping();
         playPoint(move.hits[nextHit++].damages);
     }
 

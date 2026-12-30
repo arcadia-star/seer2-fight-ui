@@ -222,6 +222,10 @@ public class FramePlayer extends Sprite {
         }, 1000);
     }
 
+    public function updateAnimationMode(mode:int):void {
+        petLayer.setAnimationMode(mode);
+    }
+
     public function updateUiStyle(uiStyle:int):void {
         uiLayer.updateUiStyle(uiStyle);
     }
