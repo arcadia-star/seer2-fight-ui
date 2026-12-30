@@ -1,5 +1,4 @@
 package data {
-import data.pet.FramesData;
 import flash.display.LoaderInfo;
 import flash.display.Sprite;
 
@@ -10,7 +9,6 @@ public class Config {
     public var silence:Boolean;
     public var loading:Boolean;
     public var playUrl:String;
-    public var animationMode:int;
 
     public static var isHttps:Boolean;
     public static var redirectRes:Boolean;
@@ -27,7 +25,6 @@ public class Config {
         config.silence = params["silence"] || false;
         config.loading = params["loading"] || false;
         config.playUrl = params["playUrl"];
-        config.animationMode = FramesData.parseAnimationMode(params["animationMode"]);
         isHttps = loaderInfo.loaderURL.slice(0, HTTPS.length) === HTTPS;
         return config;
     }

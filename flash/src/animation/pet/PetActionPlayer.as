@@ -9,45 +9,94 @@ import utils.Utils;
 
 // 一个模型只驱动一个动作。外层选择标签，内层片段提供实际播放进度。
 public class PetActionPlayer {
+    public static const FRAME_MS:int = 40;
+
     private var pet:MovieClip;
     private var action:MovieClip;
     private var complete:Function;
     private var update:Function;
     private var resumeHurt:Boolean;
-    private var timeDriven:Boolean;
+    private var holdLast:Boolean;
+    private var loopIdle:Boolean;
+    private var stepping:Boolean;
+
+    private var _timeDriven:Boolean;
+    private var activeTime:Boolean;
     private var startTime:int;
     private var startFrame:int;
+    private var lastFrame:int;
 
-    public function PetActionPlayer(pet:MovieClip) {
+    public function PetActionPlayer(pet:MovieClip, timeDriven:Boolean = false) {
         this.pet = pet;
+        _timeDriven = timeDriven;
+    }
+
+    public function get timeDriven():Boolean {
+        return _timeDriven;
+    }
+
+    public function set timeDriven(value:Boolean):void {
+        if (_timeDriven === value) return;
+        _timeDriven = value;
+        if (!loopIdle) return;
+        // 待机循环即时切换驱动方式；进行中的一次性动作保留开始时的模式。
+        if (value) {
+            if (action) return;
+            var clip:MovieClip = currentAction();
+            if (clip) {
+                activeTime = true;
+                beginTimeLoop(clip);
+            } else if (pet.currentFrameLabel === FighterActionType.IDLE) {
+                activeTime = true;
+                pet.addEventListener(Event.EXIT_FRAME, onReady);
+            }
+        } else if (activeTime) {
+            activeTime = false;
+            pet.removeEventListener(Event.EXIT_FRAME, onReady);
+            if (action) {
+                action.removeEventListener(Event.ENTER_FRAME, onFrame);
+                action.play();
+                action = null;
+            }
+        }
     }
 
     public function setPose(label:String):void {
         if (!label) return;
         label = resolveLabel(label);
         var hold:Boolean = FighterActionType.stopAtLastFrame().indexOf(label) >= 0;
+        var idle:Boolean = label === FighterActionType.IDLE && !(pet is S1Pet);
         if (hold && pet.currentFrameLabel === label) return;
+        if (idle && loopIdle && pet.currentFrameLabel === label) return;
         cancel();
+        holdLast = hold;
+        loopIdle = idle;
+        activeTime = _timeDriven && (hold || idle);
         pet.gotoAndStop(label);
-        if (hold) pet.addEventListener(Event.EXIT_FRAME, onReady);
+        if (hold || activeTime) pet.addEventListener(Event.EXIT_FRAME, onReady);
     }
 
     public function play(label:String, done:Function, onProgress:Function = null,
-                         useTime:Boolean = false):void {
-        begin(resolveLabel(label), done, onProgress, false, useTime);
+                         watchHit:Boolean = false):void {
+        begin(resolveLabel(label), done, onProgress, false, watchHit);
     }
 
-    public function restart(label:String, done:Function, useTime:Boolean = false):void {
-        begin(resolveLabel(label), done, null, true, useTime);
+    public function restart(label:String, done:Function):void {
+        begin(resolveLabel(label), done, null, true, false);
     }
 
-    private function begin(label:String, done:Function, onProgress:Function, hurt:Boolean, useTime:Boolean):void {
+    public function stopStepping():void {
+        stepping = false;
+    }
+
+    private function begin(label:String, done:Function, onProgress:Function,
+                           hurt:Boolean, watchHit:Boolean):void {
         cancel();
         complete = done;
         update = onProgress;
         resumeHurt = hurt;
-        // 赛1包装器依赖自己的 ENTER_FRAME、hit 和最后一帧复位，保留原生播放。
-        timeDriven = useTime && !(pet is S1Pet) && label !== FighterActionType.IDLE;
+        activeTime = _timeDriven && !(pet is S1Pet && label === FighterActionType.IDLE);
+        stepping = activeTime && watchHit;
         if (hurt && pet.currentFrameLabel === label) {
             var clip:MovieClip = currentAction();
             if (clip) clip.gotoAndStop(1);
@@ -57,36 +106,66 @@ public class PetActionPlayer {
         pet.addEventListener(Event.EXIT_FRAME, onReady);
     }
 
-    // 等子元件构造及第一帧脚本执行完，再启动带 stop() 的受击片段。
+    // 等子元件构造及第一帧脚本执行完，再启动带 stop() 的受击片段或时间驱动。
     private function onReady(event:Event):void {
-        action = currentAction();
-        if (!action) return;
+        var clip:MovieClip = currentAction();
+        if (!clip) return;
         pet.removeEventListener(Event.EXIT_FRAME, onReady);
-        if (timeDriven) {
-            // 以原版25fps时间基准推进当前动作。先停住原生时间轴，避免两种驱动叠加。
-            action.stop();
-            startFrame = action.currentFrame;
+
+        if (activeTime) {
+            if (loopIdle) {
+                beginTimeLoop(clip);
+                return;
+            }
+            if (pet is S1Pet) {
+                S1Pet(pet).cancelAction();
+                clip.gotoAndStop(1);
+            } else {
+                clip.stop();
+            }
+            action = clip;
+            startFrame = clip.currentFrame;
+            lastFrame = startFrame;
             startTime = getTimer();
-        } else if (resumeHurt) {
-            action.play();
+            clip.addEventListener(Event.ENTER_FRAME, onFrame);
+            if (stepping && pet is S1Pet) {
+                S1Pet(pet).pollHit(clip);
+                if (action !== clip) return;
+            }
+            if (update != null) update(clip);
+            if (action !== clip) return;
+            if (holdLast && clip.currentFrame >= clip.totalFrames) {
+                clip.stop();
+                cancel();
+            }
+            return;
         }
-        action.addEventListener(Event.ENTER_FRAME, onFrame);
+
+        action = clip;
+        if (resumeHurt) clip.play();
+        clip.addEventListener(Event.ENTER_FRAME, onFrame);
         onFrame(null);
+    }
+
+    private function beginTimeLoop(clip:MovieClip):void {
+        clip.stop();
+        if (clip.totalFrames <= 1) return;
+        action = clip;
+        startFrame = clip.currentFrame;
+        lastFrame = startFrame;
+        startTime = getTimer();
+        clip.addEventListener(Event.ENTER_FRAME, onFrame);
     }
 
     private function onFrame(event:Event):void {
         var clip:MovieClip = action;
         if (!clip) return;
-        if (timeDriven) {
-            var target:int = PetActionClock.frameAt(startFrame, clip.totalFrames,
-                                                   getTimer() - startTime);
-            if (target > clip.currentFrame) clip.gotoAndStop(target);
-            // 帧脚本可能主动 play()；保持单一驱动。
-            if (action !== clip) return;
-            clip.stop();
+        if (activeTime) {
+            onTimeFrame(clip);
+            return;
         }
+
         if (update != null) update(clip);
-        // progress / 帧脚本有可能取消或替换当前动作。
         if (action !== clip || clip.currentFrame < clip.totalFrames) return;
 
         clip.stop();
@@ -95,17 +174,86 @@ public class PetActionPlayer {
         if (done != null) done();
     }
 
+    private function onTimeFrame(clip:MovieClip):void {
+        var now:int = getTimer();
+        var elapsed:int = now - startTime;
+        if (elapsed < 0) {
+            startTime = now;
+            elapsed = 0;
+        }
+        var total:int = clip.totalFrames;
+        var steps:int = int(elapsed / FRAME_MS);
+
+        if (loopIdle) {
+            var loopTarget:int = ((startFrame - 1 + steps) % total) + 1;
+            if (loopTarget !== lastFrame) {
+                lastFrame = loopTarget;
+                clip.gotoAndStop(loopTarget);
+                if (action !== clip) return;
+            }
+            clip.stop();
+            return;
+        }
+
+        var target:int = startFrame + steps;
+        if (target > total) target = total;
+        if (target > lastFrame) {
+            if (!advanceTo(clip, target)) return;
+            if (update != null) update(clip);
+            if (action !== clip) return;
+        } else {
+            clip.stop();
+        }
+
+        var finished:Boolean = holdLast
+            ? lastFrame >= total
+            : elapsed >= (total - startFrame + 1) * FRAME_MS;
+        if (!finished) return;
+
+        clip.stop();
+        var done:Function = complete;
+        cancel();
+        if (done != null) done();
+    }
+
+    // 监听原生 hit 时逐帧追赶避免跳过命中脚本；命中后或显式打击帧直接跳转。
+    private function advanceTo(clip:MovieClip, target:int):Boolean {
+        if (stepping) {
+            while (lastFrame < target) {
+                ++lastFrame;
+                clip.gotoAndStop(lastFrame);
+                if (action !== clip) return false;
+                clip.stop();
+                if (pet is S1Pet && S1Pet(pet).pollHit(clip)) {
+                    if (action !== clip) return false;
+                }
+                if (!stepping) break;
+            }
+        }
+        if (lastFrame < target) {
+            lastFrame = target;
+            clip.gotoAndStop(target);
+            if (action !== clip) return false;
+            clip.stop();
+        }
+        return true;
+    }
+
     public function cancel():void {
         pet.removeEventListener(Event.EXIT_FRAME, onReady);
+        if (pet is S1Pet) S1Pet(pet).cancelAction();
         if (action) {
             action.removeEventListener(Event.ENTER_FRAME, onFrame);
-            if (timeDriven) action.stop();
+            if (activeTime) action.stop();
         }
         action = null;
         complete = null;
         update = null;
         resumeHurt = false;
-        timeDriven = false;
+        holdLast = false;
+        loopIdle = false;
+        stepping = false;
+        activeTime = false;
     }
 
     private function currentAction():MovieClip {

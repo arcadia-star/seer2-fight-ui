@@ -7,9 +7,10 @@ import animation.layer.PetLayer;
 import animation.layer.SoundLayer;
 import animation.layer.UILayer;
 
+import data.donotmodify.BuildVersion;
+
 import data.pet.EndData;
 import data.pet.FrameData;
-import data.pet.FramesData;
 
 import flash.display.Sprite;
 import flash.events.TextEvent;
@@ -223,9 +224,8 @@ public class FramePlayer extends Sprite {
         }, 1000);
     }
 
-    // 仅影响下一次技能动作；正在播放的 MovePlayer 保留创建时的模式。
     public function updateAnimationMode(mode:int):void {
-        petLayer.animationTimeMode = mode === FramesData.ANIMATION_MODE_TIME;
+        petLayer.setAnimationMode(mode);
     }
 
     public function updateUiStyle(uiStyle:int):void {
@@ -253,6 +253,10 @@ public class FramePlayer extends Sprite {
 
     public function updateAutoFightStatus(show:Boolean):void {
         uiLayer.updateAutoFightStatus(show);
+    }
+
+    public function buildVersion():String {
+        return BuildVersion.BuildVersion;
     }
 }
 }

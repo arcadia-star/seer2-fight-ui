@@ -9,20 +9,14 @@ public class FramesData {
     public var animationMode:int;
     public var frames:Vector.<FrameData>;
 
-    public static function from(obj:Object, defaultAnimationMode:int = ANIMATION_MODE_FRAME):FramesData {
+    public static function from(obj:Object):FramesData {
         var target:FramesData = new FramesData;
         target.uiStyle = obj.uiStyle;
         target.globalVolume = obj.globalVolume;
         target.mapVolume = obj.mapVolume;
-        target.animationMode = parseAnimationMode(obj.animationMode == null ? defaultAnimationMode : obj.animationMode);
+        target.animationMode = obj.animationMode;
         target.frames = transFrame(obj.frames);
         return target;
-    }
-
-    // FlashVars use strings; JSON uses numbers. Any other value keeps frame mode.
-    public static function parseAnimationMode(value:*):int {
-        return value === ANIMATION_MODE_TIME || value === String(ANIMATION_MODE_TIME)
-            ? ANIMATION_MODE_TIME : ANIMATION_MODE_FRAME;
     }
 
     private static function transFrame(array:Array):Vector.<FrameData> {

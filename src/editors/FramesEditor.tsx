@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useRef } from 'react';
-import { ANIMATION_MODE_FRAME, ANIMATION_MODE_TIME, EndFrame, EventFrame, Frame, Frames, MoveFrame, SleepFrame, UiStyle } from '@/types';
+import { AnimationMode, EndFrame, EventFrame, Frame, Frames, MoveFrame, SleepFrame, UiStyle } from '@/types';
 import { FrameEditor, getFrameKind } from '@/editors/FrameEditor';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -65,11 +65,11 @@ const uiStyleOptions = [
 
 const animationModeOptions = [
     {
-        value: ANIMATION_MODE_FRAME,
-        label: '帧事件',
+        value: AnimationMode.Frame,
+        label: '原生帧',
     },
     {
-        value: ANIMATION_MODE_TIME,
+        value: AnimationMode.Time,
         label: '时间推进（25fps）',
     },
 ];
@@ -196,13 +196,16 @@ export function FramesEditor() {
                 }
                 frame.move = move;
             }
-            setData({
-                ...parsed,
-                animationMode: parsed.animationMode === ANIMATION_MODE_TIME
-                    ? ANIMATION_MODE_TIME
-                    : ANIMATION_MODE_FRAME,
+            const { animationMode: rawAnimationMode, ...rest } = parsed;
+            const imported: Frames = {
+                ...rest,
                 frames: importedFrames,
-            });
+            };
+            if (rawAnimationMode != null) {
+                imported.animationMode =
+                    rawAnimationMode === AnimationMode.Time ? AnimationMode.Time : AnimationMode.Frame;
+            }
+            setData(imported);
             setSelectedIndex(null);
         } catch (e) {
             alert('导入失败：' + (e instanceof Error ? e.message : String(e)));
@@ -258,13 +261,13 @@ export function FramesEditor() {
                         </Select>
                     </div>
                     <div className="space-y-1.5">
-                        <Label className="text-xs">精灵动作播放模式</Label>
+                        <Label className="text-xs">精灵动作模式</Label>
                         <Select
-                            value={'' + (data.animationMode ?? ANIMATION_MODE_FRAME)}
+                            value={'' + (data.animationMode ?? AnimationMode.Frame)}
                             onValueChange={(v) =>
                                 setData({
                                     ...data,
-                                    animationMode: Number(v) === ANIMATION_MODE_TIME ? ANIMATION_MODE_TIME : ANIMATION_MODE_FRAME,
+                                    animationMode: Number(v) === AnimationMode.Time ? AnimationMode.Time : AnimationMode.Frame,
                                 })
                             }
                         >

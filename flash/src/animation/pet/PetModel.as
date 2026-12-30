@@ -7,10 +7,10 @@ public class PetModel {
     public var clip:MovieClip;
     public var player:PetActionPlayer;
 
-    public function PetModel(url:String, clip:MovieClip) {
+    public function PetModel(url:String, clip:MovieClip, timeDriven:Boolean = false) {
         this.url = url;
         this.clip = clip;
-        player = new PetActionPlayer(clip);
+        player = new PetActionPlayer(clip, timeDriven);
     }
 }
 }
