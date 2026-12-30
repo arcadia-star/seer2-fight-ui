@@ -1,6 +1,7 @@
 package animation.ext {
 import enums.FighterActionType;
 import flash.display.Bitmap;
+import flash.display.Graphics;
 import flash.display.MovieClip;
 import flash.display.Shape;
 import flash.display.Sprite;
@@ -28,8 +29,8 @@ public class ImgPet extends MovieClip {
     private static const PHYSICAL:Array = [NEUTRAL, [.23,-25,0,.94,1.06,-7,1,0],
         [.46,108,-26,1.10,.94,10,1,16], [.62,73,-8,1.02,.98,4,1,0],
         [1,0,0,1,1,0,1,0]];
-    private static const SPECIAL:Array = [NEUTRAL,[.24,-20,-20,1.05,1.05,-8,1,0],
-        [.45,17,-32,1.08,1.08,5,1,25],[.63,-12,-14,1,.98,-4,1,0],[1,0,0,1,1,0,1,0]];
+    private static const SPECIAL:Array = [NEUTRAL,[.24,-34,-24,.94,1.10,-10,1,0],
+        [.45,28,-32,1.13,1.06,8,1,35],[.63,-17,-14,.98,1.02,-5,1,0],[1,0,0,1,1,0,1,0]];
     private static const BUFF:Array = [NEUTRAL,[.25,0,-24,.97,1.07,-3,1,5],
         [.52,0,-42,1.06,1.06,3,1,22],[.78,0,-16,1.02,1.01,0,1,0],[1,0,0,1,1,0,1,0]];
     private static const POWER:Array = [NEUTRAL,[.2,-35,-15,.92,1.09,-9,1,0],
@@ -69,6 +70,10 @@ public class ImgPet extends MovieClip {
     private var keys:Array;
     private var artworkHeight:Number;
     private var artworkWidth:Number;
+    private var specialTargetX:Number;
+    private var specialTargetY:Number;
+    private var specialArrival:Number;
+    private var specialImpactFrame:int = -100;
 
     public function ImgPet(img:Bitmap) {
         // Transparent margins must not set the fighting scale or ground position.
@@ -134,6 +139,10 @@ public class ImgPet extends MovieClip {
         hitSent = false;
         lastImpact = -100;
         configureAction();
+        specialImpactFrame = -100;
+        specialTargetX = ROOT_X + 600;
+        specialTargetY = ROOT_Y - 120;
+        specialArrival = (frameFor(impactFraction()) - 1) / Math.max(1, actionFrames - 1);
         actionFrame = 1;
         startedAt = getTimer();
         playing = true;
@@ -154,8 +163,27 @@ public class ImgPet extends MovieClip {
         return frameFor(windowStart + (windowEnd - windowStart) * Math.max(0, Math.min(1, ratio)));
     }
 
-    public function pulseImpact():void {
-        if (playing) lastImpact = actionFrame;
+    // The wave reaches the defender on the first scheduled hit, not on an arbitrary
+    // effect-only timer. Its visual impact is emitted by pulseImpact at actual damage.
+    public function configureSpecialEffect(target:Rectangle, points:Array):void {
+        if (!playing || labelNow !== FighterActionType.ATK_SPE) return;
+        if (target && !target.isEmpty()) {
+            specialTargetX = Math.max(ROOT_X + 280, Math.min(ROOT_X + 750, target.x + target.width * .5));
+            specialTargetY = Math.max(100, Math.min(ROOT_Y - 24, target.y + target.height * .45));
+        }
+        if (points && points.length) {
+            specialArrival = (mappedHitFrame(points, 0) - 1) / Math.max(1, actionFrames - 1);
+        }
+    }
+
+    public function pulseImpact(showSpecialImpact:Boolean = true):void {
+        if (!playing) return;
+        lastImpact = actionFrame;
+        if (labelNow === FighterActionType.ATK_SPE && showSpecialImpact) {
+            specialImpactFrame = actionFrame;
+            effects.graphics.clear();
+            drawSpecialEffect((actionFrame - 1) / Math.max(1, actionFrames - 1));
+        }
     }
 
     public function cancelImageAction():void {
@@ -271,20 +299,111 @@ public class ImgPet extends MovieClip {
         effects.graphics.clear();
         var cx:Number = body.x;
         var cy:Number = body.y - artworkHeight * .5;
-        if (labelNow === FighterActionType.ATK_SPE && t > .4 && t < .83) {
-            var flight:Number = (t-.4)/.43;
-            var px:Number = cx + artworkWidth*.35 + 290*flight;
-            effects.graphics.beginFill(0xc9f5ff,.85*(1-flight*.4));
-            effects.graphics.drawCircle(px,cy-8,6+7*Math.sin(Math.PI*flight));
-            effects.graphics.endFill();
-            effects.graphics.lineStyle(3,0x8cd9ff,.65*(1-flight));
-            effects.graphics.moveTo(px-46,cy-8); effects.graphics.lineTo(px-8,cy-8);
+        if (labelNow === FighterActionType.ATK_SPE) {
+            drawSpecialEffect(t);
         } else if ((labelNow === FighterActionType.ATK_BUF || labelNow === FighterActionType.ATK_POW || labelNow === FighterActionType.INTERCOURSE) && t>.18 && t<.78) {
             var wave:Number = (t-.18)/.6;
             var alpha:Number = Math.sin(Math.PI*wave)*.65;
             effects.graphics.lineStyle(3,0xc6f2ff,alpha);
             effects.graphics.drawEllipse(cx-artworkWidth*.44-18*wave,body.y-25-8*wave,artworkWidth*.88+36*wave,20+16*wave);
         }
+    }
+
+    private function drawSpecialEffect(t:Number):void {
+        var g:Graphics = effects.graphics;
+        var muzzleX:Number = body.x + Math.max(38, artworkWidth * .42);
+        var muzzleY:Number = body.y - artworkHeight * .52;
+        var release:Number = Math.max(.14, specialArrival - .25);
+        var targetX:Number = specialTargetX;
+        var targetY:Number = specialTargetY;
+        if (t > .05 && t < release) {
+            // Contracting rings and a bright, growing focus give the flash a clear wind-up.
+            var charge:Number = (t - .05) / Math.max(.01, release - .05);
+            var core:Number = 10 + 28 * charge;
+            g.lineStyle(3, 0x246ed6, .70);
+            g.beginFill(0x2070d5, .28);
+            g.drawCircle(muzzleX, muzzleY, core + 14);
+            g.endFill();
+            g.lineStyle(3, 0x91e8ff, .9);
+            g.drawEllipse(muzzleX - core * .7, muzzleY - core - 17, core * 1.4, 2 * core + 34);
+            g.lineStyle(2, 0xcff9ff, .85);
+            g.drawCircle(muzzleX, muzzleY, core + (1-charge) * 34);
+            g.lineStyle();
+            g.beginFill(0x70dfff, .94);
+            g.drawCircle(muzzleX, muzzleY, core);
+            g.endFill();
+            g.beginFill(0xf7ffff, .96);
+            g.drawCircle(muzzleX, muzzleY, core * .56);
+            g.endFill();
+            for (var i:int = 0; i < 6; i++) {
+                var a:Number = i * Math.PI / 3 + charge * 1.5;
+                var outer:Number = core + 42 * (1-charge);
+                g.lineStyle(2, 0xe0fbff, .85);
+                g.moveTo(muzzleX + Math.cos(a)*outer, muzzleY + Math.sin(a)*outer);
+                g.lineTo(muzzleX + Math.cos(a)*(core+7), muzzleY + Math.sin(a)*(core+7));
+            }
+        }
+        if (t >= release && t <= specialArrival + .10) {
+            // Travel in the attacker's local +X. The existing model mirror makes the wave
+            // travel in the opposite world direction for a right-side attacker.
+            var flight:Number = Math.max(0, Math.min(1, (t-release) / Math.max(.01, specialArrival-release)));
+            var fade:Number = Math.max(0, 1 - Math.max(0,t-specialArrival)/.11);
+            var px:Number = muzzleX + (targetX-muzzleX)*flight;
+            var py:Number = muzzleY + (targetY-muzzleY)*flight;
+            var size:Number = 40 + 21 * Math.sin(Math.PI * flight / 2);
+            var tail:Number = Math.min(205, Math.max(45, px-muzzleX+36));
+            // Crisp, tapered comet wave in three nested color layers; no bitmap effects.
+            waveShape(g, px, py, tail, size, 0x124b9c, .88*fade, 4, 0x2469c7);
+            waveShape(g, px+2, py, tail*.84, size*.79, 0x38b6f2, .95*fade, 2, 0x86e9ff);
+            waveShape(g, px+4, py, tail*.68, size*.49, 0xb9f5ff, .97*fade, 0, 0);
+            waveShape(g, px+6, py, tail*.43, size*.25, 0xfaffff, .98*fade, 0, 0);
+            g.lineStyle(4, 0x9ceaff, .87*fade);
+            g.drawEllipse(px-size*.45, py-size*.92, size*.76, size*1.84);
+            g.lineStyle(2, 0xdffbff, .82*fade);
+            g.drawEllipse(px-size*.23, py-size*.65, size*.49, size*1.30);
+            for (var j:int = 0; j < 3; j++) {
+                var dy:Number = (j-1)*size*.78;
+                g.lineStyle(j==1?4:2, j==1?0xe8fcff:0x6edbff, .73*fade);
+                g.moveTo(px-tail-18-j*8, py+dy);
+                g.lineTo(px-tail*.46, py+dy*.72);
+            }
+        }
+        // This flash is triggered only when MovePlayer actually dispatches a hit.
+        var age:int = actionFrame - specialImpactFrame;
+        if (specialImpactFrame >= 0 && age >= 0 && age <= 5) {
+            var life:Number = age / 6;
+            var radius:Number = 50 + 46 * life;
+            var opacity:Number = 1-life;
+            g.lineStyle(5, 0x2d9be8, .77*opacity);
+            g.drawCircle(targetX, targetY, radius);
+            g.lineStyle(4, 0xd6faff, .92*opacity);
+            g.drawEllipse(targetX-radius*.50, targetY-radius*.85, radius, radius*1.70);
+            g.lineStyle();
+            g.beginFill(0x89dfff, .34*opacity);
+            g.drawCircle(targetX, targetY, radius*.63);
+            g.endFill();
+            g.beginFill(0xf8ffff, .91*opacity);
+            for (var k:int = 0; k < 16; k++) {
+                var angle:Number = k * Math.PI/8;
+                var r:Number = k%2==0 ? radius*.80 : radius*.24;
+                var x:Number = targetX + Math.cos(angle)*r;
+                var y:Number = targetY + Math.sin(angle)*r;
+                if (k==0) g.moveTo(x,y); else g.lineTo(x,y);
+            }
+            g.endFill();
+        }
+    }
+
+    private static function waveShape(g:Graphics, x:Number, y:Number, tail:Number, radius:Number,
+                                      color:uint, alpha:Number, outline:Number, edge:uint):void {
+        if (outline > 0) g.lineStyle(outline, edge, alpha); else g.lineStyle();
+        g.beginFill(color, alpha);
+        g.moveTo(x-tail, y);
+        g.curveTo(x-radius*.55, y-radius*1.15, x, y-radius);
+        g.curveTo(x+radius*.65, y-radius*.72, x+radius*.72, y);
+        g.curveTo(x+radius*.65, y+radius*.72, x, y+radius);
+        g.curveTo(x-radius*.55, y+radius*1.15, x-tail, y);
+        g.endFill();
     }
 
     private function beginIdle():void {

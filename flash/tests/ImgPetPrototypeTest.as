@@ -42,7 +42,10 @@ public class ImgPetPrototypeTest extends Sprite {
         assert(Math.abs(bitmap.x + 160) < .01 && Math.abs(bitmap.y + 280) < .01,"transparent alpha bounds anchor");
         assert(bitmap.scaleX == 2 && bitmap.scaleY == 2 && bitmap.smoothing,"aspect ratio, scale, smoothing");
         assert(pet.currentLabels.length==14,"14 supported labels");
-        pet.addEventListener("hit", function(e:Event):void { hits++; });
+        pet.addEventListener("hit", function(e:Event):void {
+            hits++;
+            if (pet.currentFrameLabel === FighterActionType.ATK_SPE) pet.pulseImpact();
+        });
         player.setPose(FighterActionType.IDLE);
         var initial:String = pose();
         setTimeout(function():void {
@@ -61,6 +64,8 @@ public class ImgPetPrototypeTest extends Sprite {
         hits = 0;
         var seen:Object = {};
         var frameCount:int = 0;
+        var maxEffectWidth:Number = 0;
+        var maxEffectHeight:Number = 0;
         var last:int = 0;
         var began:int = getTimer();
         var doneCount:int = 0;
@@ -74,11 +79,20 @@ public class ImgPetPrototypeTest extends Sprite {
             if (label !== FighterActionType.BLANK) assert(unique>1,label+" actual transform changes");
             if (label === FighterActionType.BLANK) assert(!body.visible,"blank invisible");
             if (label === FighterActionType.DEAD) assert(body.alpha<.25,"death fade holds");
-            rows.push({label:label,mode:mode,frames:frameCount,ms:getTimer()-began,transforms:unique,hits:hits});
+            if (label === FighterActionType.ATK_SPE) {
+                assert(maxEffectWidth >= 180 && maxEffectHeight >= 100,"special wave has substantial two-dimensional visible area");
+            }
+            rows.push({label:label,mode:mode,frames:frameCount,ms:getTimer()-began,transforms:unique,hits:hits,
+                effectWidth:maxEffectWidth,effectHeight:maxEffectHeight});
             setTimeout(function():void { assert(doneCount == 1,label+" done once");step(); },30);
         },function(progress:Object):void {
             assert(progress.currentFrame>=last,label+" monotonic frames");
             last=progress.currentFrame;frameCount=progress.totalFrames;seen[pose()]=true;
+            if (label === FighterActionType.ATK_SPE) {
+                var bounds:Rectangle = pet.getChildAt(2).getBounds(pet);
+                maxEffectWidth=Math.max(maxEffectWidth,bounds.width);
+                maxEffectHeight=Math.max(maxEffectHeight,bounds.height);
+            }
             if (FighterActionType.atk().indexOf(label)>=0) {
                 var points:Array=[{frame:2,damages:[10]},{frame:5,damages:[20]},{frame:11,damages:[30]}];
                 var a:int=pet.mappedHitFrame(points,0),b:int=pet.mappedHitFrame(points,1),c:int=pet.mappedHitFrame(points,2);
