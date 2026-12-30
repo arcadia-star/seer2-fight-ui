@@ -13,14 +13,14 @@ public class PetFallback extends MovieClip {
     }
 
     // 默认素材的外层动作帧对应内层打击帧，由 MovePlayer 在攻击期间读取。
-    public function hitFrame(totalFrames:int):int {
+    public function hitFrame(action:MovieClip):int {
         switch (_origin.currentFrame) {
             case 6: return 39;
             case 14: return 22;
             case 22: return 58;
             case 63: return 123;
         }
-        return totalFrames;
+        return action.totalFrames;
     }
 
     override public function get currentFrameLabel():String {
