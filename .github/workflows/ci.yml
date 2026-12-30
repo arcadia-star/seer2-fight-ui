@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint and build frontend
+        run: |
+          pnpm run lint
+          pnpm run build
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: joshtynjala/setup-adobe-air-action@v2
+        with:
+          air-version: '50.0.1.1'
+          accept-license: true
+
+      - name: Compile SWFs
+        run: |
+          export AIR_SDK_HOME="$AIR_HOME"
+          bash flash/build.sh
+
+      - name: Run unit and Flash Ruffle tests
+        run: |
+          export AIR_SDK_HOME="$AIR_HOME"
+          pnpm test
