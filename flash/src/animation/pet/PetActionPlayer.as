@@ -1,5 +1,6 @@
 package animation.pet {
 import animation.ext.S1Pet;
+import animation.ext.ImgPet;
 import enums.FighterActionType;
 import ui.PetFallback;
 import flash.display.MovieClip;
@@ -21,6 +22,10 @@ public class PetActionPlayer {
     public function setPose(label:String):void {
         if (!label) return;
         label = resolveLabel(label);
+        if (pet is ImgPet) {
+            ImgPet(pet).setImagePose(label);
+            return;
+        }
         var hold:Boolean = FighterActionType.stopAtLastFrame().indexOf(label) >= 0;
         if (hold && pet.currentFrameLabel === label) return;
         cancel();
@@ -37,6 +42,10 @@ public class PetActionPlayer {
     }
 
     private function begin(label:String, done:Function, onProgress:Function, hurt:Boolean):void {
+        if (pet is ImgPet) {
+            ImgPet(pet).playImageAction(label, done, onProgress, true);
+            return;
+        }
         cancel();
         complete = done;
         update = onProgress;
@@ -71,6 +80,10 @@ public class PetActionPlayer {
     }
 
     public function cancel():void {
+        if (pet is ImgPet) {
+            ImgPet(pet).cancelImageAction();
+            return;
+        }
         pet.removeEventListener(Event.EXIT_FRAME, onReady);
         if (action) action.removeEventListener(Event.ENTER_FRAME, onFrame);
         action = null;

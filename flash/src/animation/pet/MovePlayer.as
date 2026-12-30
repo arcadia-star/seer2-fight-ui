@@ -1,5 +1,6 @@
 package animation.pet {
 import animation.event.Events;
+import animation.ext.ImgPet;
 import animation.layer.BackLayer;
 import animation.layer.FrontLayer;
 import animation.layer.SoundLayer;
@@ -74,13 +75,16 @@ public class MovePlayer {
         playPoint(move.hits[nextHit++].damages);
     }
 
-    private function onAttackFrame(action:MovieClip):void {
+    private function onAttackFrame(action:Object):void {
         var points:Array = move.hits;
         var fallback:PetFallback = attacker.model.clip as PetFallback;
+        var image:ImgPet = attacker.model.clip as ImgPet;
         while (nextHit < points.length) {
             var frame:int = points[nextHit].frame;
-            if (fallback) {
-                frame = points.length == 1 ? fallback.hitFrame(action)
+            if (image) {
+                frame = image.mappedHitFrame(points, nextHit);
+            } else if (fallback) {
+                frame = points.length == 1 ? fallback.hitFrame(action as MovieClip)
                     : Math.ceil((nextHit + 1) * action.totalFrames / (points.length + 1));
             }
             if (frame > action.totalFrames) {
@@ -113,6 +117,7 @@ public class MovePlayer {
 
     private function onHit(damage:int, moreInPoint:Boolean):void {
         remaining--;
+        if (attacker.model.clip is ImgPet) ImgPet(attacker.model.clip).pulseImpact();
         if (notify != null) notify(Events.frameMoveHit());
         if (first) playHitStart();
         if (!remaining) fgLayer.playSkillEffect(move.effectUrl, attacker.side);
