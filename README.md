@@ -125,10 +125,9 @@ fight-ui/
 
 ### 精灵动作驱动模式
 
-编辑器左上角「精灵动作播放模式」可切换，导出 JSON 的可选字段为数字 `"animationMode": 0 | 1 | 2`（对应 TypeScript `AnimationMode` 与 AS3 `enums.AnimationMode` 常量）。旧录像未提供字段时使用默认模式。
+编辑器左上角「精灵动作播放模式」可切换，导出 JSON 的可选字段为数字 `"animationMode": 0 | 1`（对应 TypeScript 与 AS3 `FramesData` 中的 `ANIMATION_MODE_FRAME`、`ANIMATION_MODE_TIME` 常量）。旧录像未提供字段时默认使用帧模式。
 
-- **0（Default）**：使用播放器的默认策略，目前等同原生帧模式。
-- **2（Frame）**：显式指定帧模式。原生 MovieClip 播放，ENTER_FRAME 读取当前帧；完全保留资源的逐帧脚本。
+- **0（Frame）**：原生帧模式（缺省值）。原生 MovieClip 播放，ENTER_FRAME 读取当前帧；完全保留资源的逐帧脚本。
 - **1（Time，实验性）**：沿用原版 AS3 Tick 的时间推进思想，在 ENTER_FRAME 中读取实际经过的毫秒数，每 40ms 计算目标动作帧（25fps）。落后时直接追赶至目标帧，且不超过末帧。它不是额外创建一个每宠物的 Timer，也不会改变 SWF 舞台帧率。
 - 仅作用于技能攻击及受击动作，待机、变身、胜负姿势、UI、场景与特效仍按原逻辑播放。赛1包装资源、依赖 `frame: 0` 原生 hit 事件的攻击自动保持原生帧模式，避免跳过关键帧脚本。显式打击帧跨过时由现有 while 循环补齐；同打击点连击仍按100ms间隔。其它仅在被跳过帧上的素材脚本/音效可能不执行，这是实验模式的限制。
 - SWF 宿主可使用 FlashVars `animationMode=1`，或调用 FightPlayer 的 ExternalInterface `updateAnimationMode(1)` / FramePlayer 实例方法 `updateAnimationMode(1)`。切换在下一次技能动作生效，当前动作仍按开始时选定的模式完成。DemoPlayer 支持录像 JSON 字段或 FlashVars，JSON 字段优先（显式 0 也覆盖 FlashVars；缺省时才继承）。

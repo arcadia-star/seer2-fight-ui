@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useRef } from 'react';
-import { AnimationMode, EndFrame, EventFrame, Frame, Frames, MoveFrame, SleepFrame, UiStyle } from '@/types';
+import { ANIMATION_MODE_FRAME, ANIMATION_MODE_TIME, EndFrame, EventFrame, Frame, Frames, MoveFrame, SleepFrame, UiStyle } from '@/types';
 import { FrameEditor, getFrameKind } from '@/editors/FrameEditor';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -65,16 +65,12 @@ const uiStyleOptions = [
 
 const animationModeOptions = [
     {
-        value: AnimationMode.Default,
-        label: '默认',
-    },
-    {
-        value: AnimationMode.Time,
-        label: '时间推进（25fps）',
-    },
-    {
-        value: AnimationMode.Frame,
+        value: ANIMATION_MODE_FRAME,
         label: '帧事件',
+    },
+    {
+        value: ANIMATION_MODE_TIME,
+        label: '时间推进（25fps）',
     },
 ];
 
@@ -202,9 +198,9 @@ export function FramesEditor() {
             }
             setData({
                 ...parsed,
-                animationMode: parsed.animationMode === AnimationMode.Time || parsed.animationMode === AnimationMode.Frame
-                    ? parsed.animationMode
-                    : AnimationMode.Default,
+                animationMode: parsed.animationMode === ANIMATION_MODE_TIME
+                    ? ANIMATION_MODE_TIME
+                    : ANIMATION_MODE_FRAME,
                 frames: importedFrames,
             });
             setSelectedIndex(null);
@@ -264,11 +260,11 @@ export function FramesEditor() {
                     <div className="space-y-1.5">
                         <Label className="text-xs">精灵动作播放模式</Label>
                         <Select
-                            value={'' + (data.animationMode || AnimationMode.Default)}
+                            value={'' + (data.animationMode ?? ANIMATION_MODE_FRAME)}
                             onValueChange={(v) =>
                                 setData({
                                     ...data,
-                                    animationMode: Number(v) || AnimationMode.Default,
+                                    animationMode: Number(v) === ANIMATION_MODE_TIME ? ANIMATION_MODE_TIME : ANIMATION_MODE_FRAME,
                                 })
                             }
                         >
