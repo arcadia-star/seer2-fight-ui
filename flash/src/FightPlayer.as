@@ -17,6 +17,7 @@ public class FightPlayer extends Sprite {
     public function FightPlayer() {
         this.config = Config.from(this);
         this.framePlayer = new FramePlayer();
+        framePlayer.updateAnimationMode(config.animationMode);
         addChild(framePlayer);
         framePlayer.addEventListener(ErrorEvent.ERROR, function (error:ErrorEvent):void {
             callJs('error', error.text);
@@ -24,6 +25,7 @@ public class FightPlayer extends Sprite {
 
         Utils.addCallbackJs("playFrame", playFrame);
         Utils.addCallbackJs("updateUiStyle", updateUiStyle);
+        Utils.addCallbackJs("updateAnimationMode", framePlayer.updateAnimationMode);
         Utils.addCallbackJs("updateGlobalSound", updateGlobalSound);
         Utils.addCallbackJs("updateMapSound", updateMapSound);
         Utils.addCallbackJs("setInputEnabled", framePlayer.setInputEnabled);

@@ -9,6 +9,7 @@ import animation.layer.UILayer;
 
 import data.pet.EndData;
 import data.pet.FrameData;
+import data.pet.FramesData;
 
 import flash.display.Sprite;
 import flash.events.TextEvent;
@@ -220,6 +221,11 @@ public class FramePlayer extends Sprite {
                 + "system memory:" + int(System.totalMemory / 1024 / 1024) + "MB" + "\n"
             ;
         }, 1000);
+    }
+
+    // 仅影响下一次技能动作；正在播放的 MovePlayer 保留创建时的模式。
+    public function updateAnimationMode(mode:int):void {
+        petLayer.animationTimeMode = mode === FramesData.ANIMATION_MODE_TIME;
     }
 
     public function updateUiStyle(uiStyle:int):void {

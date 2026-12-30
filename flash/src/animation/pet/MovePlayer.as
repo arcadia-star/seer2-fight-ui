@@ -36,6 +36,7 @@ public class MovePlayer {
     private var nextHit:int;
     private var remaining:int;
     private var first:Boolean = true;
+    private var timeDriven:Boolean;
     private var pending:int = 2;
     private const timers:Array = [];
 
@@ -46,11 +47,12 @@ public class MovePlayer {
     }
 
     public function play(frame:FrameData, attacker:FightPet, defender:FightPet,
-                         notify:Function, complete:Function):void {
+                         notify:Function, complete:Function, useTime:Boolean = false):void {
         this.attacker = attacker;
         this.defender = defender;
         this.notify = notify;
         this.complete = complete;
+        this.timeDriven = useTime;
         move = frame.move;
         var fromLeft:Boolean = move.side === FightSide.LEFT;
         source = fromLeft ? frame.data.left.master : frame.data.right.master;
@@ -66,7 +68,8 @@ public class MovePlayer {
         var model:PetModel = attacker.model;
         var useEvent:Boolean = move.hits[0].frame === 0 && !(model.clip is PetFallback);
         if (useEvent) model.clip.addEventListener("hit", onNativeHit);
-        model.player.play(label, finishAttack, useEvent ? null : onAttackFrame);
+        // 原生 hit 依赖帧脚本：不可跳帧的素材自动退回原生模式。
+        model.player.play(label, finishAttack, useEvent ? null : onAttackFrame, timeDriven && !useEvent);
     }
 
     private function onNativeHit(event:Event):void {
@@ -128,7 +131,7 @@ public class MovePlayer {
         if (first) playImpact();
         first = false;
         defender.model.player.restart(moreInPoint ? FighterActionType.UNDER_ATK : hurtLabel(),
-                                      moreInPoint ? null : finishHurt);
+                                      moreInPoint ? null : finishHurt, timeDriven);
     }
 
     private function finishHurt():void {

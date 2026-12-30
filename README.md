@@ -123,6 +123,17 @@ fight-ui/
 
 编辑器支持从 JSON/JSON5 导入，编辑后可导出为 JSON5 供本仓库播放器或 Flash 使用。
 
+### 精灵动作驱动模式
+
+编辑器左上角「精灵动作播放模式」可切换，导出 JSON 的可选字段为数字 `"animationMode": 0 | 1`（对应 TypeScript 与 AS3 `FramesData` 中的 `ANIMATION_MODE_FRAME`、`ANIMATION_MODE_TIME` 常量）。旧录像未提供字段时默认使用帧模式。
+
+- **0（Frame）**：原生帧模式（缺省值）。原生 MovieClip 播放，ENTER_FRAME 读取当前帧；完全保留资源的逐帧脚本。
+- **1（Time，实验性）**：沿用原版 AS3 Tick 的时间推进思想，在 ENTER_FRAME 中读取实际经过的毫秒数，每 40ms 计算目标动作帧（25fps）。落后时直接追赶至目标帧，且不超过末帧。它不是额外创建一个每宠物的 Timer，也不会改变 SWF 舞台帧率。
+- 仅作用于技能攻击及受击动作，待机、变身、胜负姿势、UI、场景与特效仍按原逻辑播放。赛1包装资源、依赖 `frame: 0` 原生 hit 事件的攻击自动保持原生帧模式，避免跳过关键帧脚本。显式打击帧跨过时由现有 while 循环补齐；同打击点连击仍按100ms间隔。其它仅在被跳过帧上的素材脚本/音效可能不执行，这是实验模式的限制。
+- SWF 宿主可使用 FlashVars `animationMode=1`，或调用 FightPlayer 的 ExternalInterface `updateAnimationMode(1)` / FramePlayer 实例方法 `updateAnimationMode(1)`。切换在下一次技能动作生效，当前动作仍按开始时选定的模式完成。DemoPlayer 支持录像 JSON 字段或 FlashVars，JSON 字段优先（显式 0 也覆盖 FlashVars；缺省时才继承）。
+
+回归建议：使用内置默认宠物及实际资源，验证 24fps/10fps、显式多打击点、原生命中回退、受击首帧 stop()、重复受击、取消/换宠及末帧回调。测试入口 `flash/tests/PetActionTimeModeTest.as` 可用与 `flash/build.sh` 相同的 AIR SDK 编译参数（增加测试源路径 `-source-path+=tests`）编译为 SWF；在 Ruffle/Flash 宿主中接收 `testResult(status, data)` 或查看 trace 日志。
+
 ### 打击点和连击
 
 在 `move.hits` 中按模型帧号递增传入每个打击点的伤害。下面的招式在第 4 帧打出 12、35 两段，在第 24 帧打出 8：
