@@ -36,7 +36,6 @@ public class PetLayer extends Sprite {
     public static const RIGHT_MAIN:int = 3;
 
     private var movePlayer:MovePlayer;
-    public var animationTimeMode:Boolean = false;
     private var fighters:Vector.<FightPet>;
     private const _requests:Array = [];
 
@@ -100,7 +99,7 @@ public class PetLayer extends Sprite {
         movePlayer.play(frame, attacker, defender, notify, ifCurrent(function ():void {
             movePlayer = null;
             complete();
-        }), animationTimeMode);
+        }));
     }
 
     private function playEvent(frame:FrameData, complete:Function):void {

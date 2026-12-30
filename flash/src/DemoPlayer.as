@@ -35,7 +35,6 @@ public class DemoPlayer extends Sprite {
         Config.redirectRes = true;
 
         this.framePlayer = new FramePlayer();
-        framePlayer.updateAnimationMode(config.animationMode);
         this.alertLayer = new AlertLayer();
         addChild(framePlayer);
         addChild(alertLayer);
@@ -48,8 +47,7 @@ public class DemoPlayer extends Sprite {
         _text.textColor = 0xff0000;
         addChild(_text);
         Utils.loadText(config.playUrl || "../../public/demo/mock.json", function (data:String):void {
-            var framesData:FramesData = FramesData.from(Utils.jsonParse(data), config.animationMode);
-            framePlayer.updateAnimationMode(framesData.animationMode);
+            var framesData:FramesData = FramesData.from(Utils.jsonParse(data));
             framePlayer.updateUiStyle(framesData.uiStyle);
             framePlayer.updateGlobalSound(framesData.globalVolume / 100);
             framePlayer.updateMapSound(framesData.mapVolume / 100);
@@ -72,8 +70,7 @@ public class DemoPlayer extends Sprite {
     private function play():void {
         var frame:FrameData;
         Utils.loadText(config.playUrl || "../../public/demo/mock.json", function (data:String):void {
-            var framesData:FramesData = FramesData.from(Utils.jsonParse(data), config.animationMode);
-            framePlayer.updateAnimationMode(framesData.animationMode);
+            var framesData:FramesData = FramesData.from(Utils.jsonParse(data));
             framePlayer.updateUiStyle(framesData.uiStyle);
             framePlayer.updateGlobalSound(framesData.globalVolume / 100);
             framePlayer.updateMapSound(framesData.mapVolume / 100);
