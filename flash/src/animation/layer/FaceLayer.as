@@ -2,6 +2,7 @@ package animation.layer {
 import animation.event.Events;
 import animation.loading.ArenaLoadingBar;
 import animation.loading.FighterRevenuePanel;
+import animation.pet.PetLoader;
 
 import data.pet.FrameData;
 import data.pet.PetData;
@@ -50,7 +51,7 @@ public class FaceLayer extends Sprite {
             else bar.updateProgress(int(100 * (active.length - remaining) / active.length));
         }
         function preload(url:String):void {
-            var cancel:Function = CacheUtils.preloadPet(url, ready, function(error:ErrorEvent):void {
+            var cancel:Function = PetLoader.preload(url, ready, function(error:ErrorEvent):void {
                 if (bar !== _loadingBar) return;
                 frame.start.missingPets[url] = true;
                 dispatchEvent(Events.resourceWarning("首发精灵加载失败，使用默认精灵", error));
@@ -66,7 +67,7 @@ public class FaceLayer extends Sprite {
         for each (url in frame.start.urls) {
             if (!url || seen[url]) continue;
             seen[url] = true;
-            var cancel:Function = CacheUtils.preloadPet(url, null, backgroundError, CacheUtils.BACKGROUND);
+            var cancel:Function = PetLoader.preload(url, null, backgroundError, CacheUtils.BACKGROUND);
             if (cancel != null) _preloads.push(cancel);
         }
     }

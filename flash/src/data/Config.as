@@ -1,6 +1,7 @@
 package data {
 import flash.display.LoaderInfo;
 import flash.display.Sprite;
+import utils.CacheUtils;
 
 public class Config {
     public var jsCallback:String;
@@ -9,9 +10,6 @@ public class Config {
     public var silence:Boolean;
     public var loading:Boolean;
     public var playUrl:String;
-
-    public static var isHttps:Boolean;
-    public static var redirectRes:Boolean;
 
     public static const HTTPS:String = "https://";
 
@@ -25,7 +23,7 @@ public class Config {
         config.silence = params["silence"] || false;
         config.loading = params["loading"] || false;
         config.playUrl = params["playUrl"];
-        isHttps = loaderInfo.loaderURL.slice(0, HTTPS.length) === HTTPS;
+        CacheUtils.isHttps = loaderInfo.loaderURL.slice(0, HTTPS.length) === HTTPS;
         return config;
     }
 }

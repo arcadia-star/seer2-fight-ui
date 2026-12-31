@@ -3,6 +3,7 @@ import animation.event.Events;
 import animation.ext.ImgPet;
 import animation.ext.S1Pet;
 import animation.pet.MovePlayer;
+import animation.pet.PetLoader;
 import animation.pet.PetModel;
 
 import com.greensock.TweenLite;
@@ -26,7 +27,6 @@ import flash.events.ErrorEvent;
 import flash.utils.setTimeout;
 
 import ui.PetFallback;
-import utils.CacheUtils;
 import utils.Utils;
 import utils.an.DisplayUtil;
 
@@ -233,7 +233,7 @@ public class PetLayer extends Sprite {
             show(new PetFallback());
             return;
         }
-        var cancel:Function = CacheUtils.loadPet(petData.petSwf, show, 0, function(error:ErrorEvent):void {
+        var cancel:Function = PetLoader.load(petData.petSwf, show, function(error:ErrorEvent):void {
             dispatchEvent(Events.resourceWarning("精灵加载失败，使用默认精灵", error));
             show(new PetFallback());
         });

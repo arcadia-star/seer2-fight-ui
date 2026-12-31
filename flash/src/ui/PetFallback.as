@@ -1,9 +1,9 @@
 package ui {
+import battle.skin.*;
 import flash.display.MovieClip;
 
 public class PetFallback extends MovieClip {
-    [Embed(source="/_assets/assets.swf", symbol="UI_Pet0")]
-    public static var Pet0:Class;
+    public static const Pet0:Class = battle.skin.UI_Pet0;
 
     protected var _origin:MovieClip;
 

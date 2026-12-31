@@ -20,6 +20,7 @@ import flash.display.Sprite;
 import flash.events.Event;
 import flash.text.TextField;
 
+import utils.CacheUtils;
 import utils.NumberUtil;
 import utils.Utils;
 
@@ -32,7 +33,7 @@ public class DemoPlayer extends Sprite {
 
     public function DemoPlayer() {
         this.config = Config.from(this);
-        Config.redirectRes = true;
+        CacheUtils.redirectRes = true;
 
         this.framePlayer = new FramePlayer();
         this.alertLayer = new AlertLayer();

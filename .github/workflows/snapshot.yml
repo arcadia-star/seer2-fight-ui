@@ -39,7 +39,7 @@ jobs:
           air-version: '50.0.1.1'
           accept-license: true
 
-      - name: Compile SWFs using flash/build.sh
+      - name: Build Foundation and SNAPSHOT players
         run: |
           set -euo pipefail
           export AIR_SDK_HOME="$AIR_HOME"
@@ -49,7 +49,9 @@ jobs:
           mkdir -p public/demo
           # Remove tracked outputs to ensure only freshly compiled files are published.
           rm -f public/FightPlayer.swf public/demo/DemoPlayer.swf public/FallbackFont.swf flash/out/FramePlayer.swf
+          test -s flash/ui/battle-ui.swc
           bash flash/build.sh
+          test -s flash/foundation/foundation.swc
           mkdir -p release-assets
           for file in public/FightPlayer.swf public/demo/DemoPlayer.swf public/FallbackFont.swf flash/out/FramePlayer.swf; do
             test -s "$file"

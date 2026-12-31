@@ -48,10 +48,21 @@ jobs:
           air-version: '50.0.1.1'
           accept-license: true
 
-      - name: Compile SWFs
+      - name: Build Foundation and players
         run: |
           export AIR_SDK_HOME="$AIR_HOME"
+          test -s flash/ui/battle-ui.swc
           bash flash/build.sh
+          test -s flash/foundation/foundation.swc
+
+      - name: Archive matching Flash libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: flash-libraries
+          path: |
+            flash/foundation/foundation.swc
+            flash/ui/battle-ui.swc
+          if-no-files-found: error
 
       - name: Run unit and Flash Ruffle tests
         run: |

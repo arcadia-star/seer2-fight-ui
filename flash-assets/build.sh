@@ -1,5 +1,6 @@
+mkdir -p out
 mxmlc \
   -target-player 32 \
   -source-path src \
-  -output ../flash/src/_assets/assets.swf \
+  -output out/assets.swf \
   src/Assets.as

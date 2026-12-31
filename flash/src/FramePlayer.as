@@ -20,6 +20,7 @@ import flash.text.TextField;
 import flash.utils.setInterval;
 import flash.utils.setTimeout;
 
+import ui.Resource;
 import utils.an.DisplayObjectUtil;
 
 public class FramePlayer extends Sprite {
@@ -36,6 +37,7 @@ public class FramePlayer extends Sprite {
     private var _warnings:Object = {};
 
     public function FramePlayer() {
+        Resource.init();
         this.bgLayer = new BackLayer();
         this.petLayer = new PetLayer();
         this.uiLayer = new UILayer();

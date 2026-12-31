@@ -62,7 +62,7 @@ public class MovePlayer {
         if (FighterActionType.superAtk().indexOf(label) >= 0) {
             fgLayer.playSuperAtkStart(attacker.side);
             bgLayer.vibrate();
-            soundLayer.playSkillSound(move.soundUrl);
+            if (move.miss <= 0) soundLayer.playSkillSound(move.soundUrl);
         }
         var model:PetModel = attacker.model;
         var useEvent:Boolean = move.hits[0].frame === 0 && !(model.clip is PetFallback);
@@ -130,9 +130,9 @@ public class MovePlayer {
         if (notify != null) notify(Events.frameMoveHit());
         if (cancelled) return;
         if (first) playHitStart();
-        if (!remaining) fgLayer.playSkillEffect(move.effectUrl, attacker.side);
+        if (!remaining && move.miss <= 0) fgLayer.playSkillEffect(move.effectUrl, attacker.side);
 
-        if (label === FighterActionType.ATK_BUF) {
+        if (label === FighterActionType.ATK_BUF && move.miss <= 0) {
             first = false;
             defender.model.player.setPose(target.pose);
             if (!remaining) partDone();
@@ -173,7 +173,9 @@ public class MovePlayer {
 
     private function playHitStart():void {
         if (move.hitTipIds) fgLayer.playHitTips(move.hitTipIds, defender.side);
-        if (FighterActionType.superAtk().indexOf(label) < 0) soundLayer.playSkillSound(move.soundUrl);
+        if (move.miss <= 0 && FighterActionType.superAtk().indexOf(label) < 0) {
+            soundLayer.playSkillSound(move.soundUrl);
+        }
     }
 
     private function showDamage(damage:int):void {
@@ -187,7 +189,8 @@ public class MovePlayer {
     }
 
     private function playImpact():void {
-        if (move.miss <= 0 && move.critical > 0) {
+        if (move.miss > 0) return;
+        if (move.critical > 0) {
             fgLayer.playCriticalHit();
             if (label === FighterActionType.ATK_PHY) bgLayer.drift(move.side);
         }

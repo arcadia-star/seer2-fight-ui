@@ -154,11 +154,27 @@ fight-ui/
   结构的战斗数据。
 - **用途**：快速验证某份 JSON 在播放器中的效果、调试 SWF 与 Ruffle 兼容性、或给他人一个「只播不编」的演示入口。
 
-## 可编辑的 Flash UI
+## Flash 编译依赖
 
-底部控制栏和普通、SPT、双打、2v1、渔村状态面板的布局保存在 [battle-ui.fla](flash/src/_assets/battle-ui.fla)。用 Adobe Animate 2020 修改后，直接发布同目录的 `battle-ui.swf`，与原来的 `assets.fla` 使用方式相同。固定位置、组件嵌套、镜像和遮罩由 FLA 维护，AS 按实例名绑定元件。
+**Foundation → Battle UI → 播放器**。播放器同时链接两份 SWC，Animate 将 Foundation 设置为 External，公共类只由最终播放器打包一次。
 
-设置 `AIR_SDK_HOME` 后运行 `bash flash/build.sh`，更新正式播放器、独立 Demo 和备用字体，并生成 `flash/out/FramePlayer.swf` 帧播放器。
+| 源码 | 编译产物 | 职责 |
+|---|---|---|
+| [flash/foundation/src](flash/foundation/src) | `foundation.swc` | 数据模型、枚举、事件、工具函数、请求队列和缓存 |
+| [flash/ui/src](flash/ui/src) | `battle-ui.swc` | FLA 链接类、时间轴字段、显示逻辑和用户交互 |
+| [flash/src](flash/src) | 播放器 SWF | 战斗调度、切换界面、精灵模型构造和内嵌资源注册 |
+
+设置 `AIR_SDK_HOME`，在仓库根目录执行：
+
+1. 单独构建底层库：`bash flash/foundation/build.sh`。首次打开 Animate 或单独运行 Flash 测试前先执行这一步。`foundation.swc` 由源码生成，不提交到 Git。
+2. 修改 UI 源码、元件或它引用的公共接口后，用 Animate 2020 打开 [battle-ui.fla](flash/ui/battle-ui.fla)，发布并提交同目录的 `battle-ui.swc`。不要把 Foundation 的源码目录加入 Animate。
+3. `bash flash/build.sh` 自动重建 Foundation，并编译正式播放器、Demo、备用字体和 `flash/out/FramePlayer.swf`。只需要帧播放器时用 `bash flash/build.sh --frame-only`。
+
+`CacheUtils` 提供资源读取，`IconDisplay` 直接调用它。播放器入口通过 `ui.Resource.init()` 注册内嵌资源；`PetLoader` 负责精灵预加载和 ImgPet、S1Pet 实例化。Foundation 不引用界面或播放器源码。
+
+Buff 提示和渔村图标分别在 FLA 库的 `BuffTips`、`Yucun` 目录。播放器整库链接 UI，避免按需链接重复生成时间轴元件。只有字体使用 Embed。
+
+CI 归档两份 SWC。SNAPSHOT 使用同一个构建入口，服务器只需要部署最终的帧播放器。
 
 ### SNAPSHOT 自动发布
 
