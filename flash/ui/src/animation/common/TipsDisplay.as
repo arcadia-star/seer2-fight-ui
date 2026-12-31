@@ -1,6 +1,7 @@
 package animation.common {
 import flash.display.MovieClip;
 import flash.display.Sprite;
+import flash.events.Event;
 import flash.events.MouseEvent;
 import flash.geom.Point;
 import flash.geom.Rectangle;
@@ -39,12 +40,17 @@ public class TipsDisplay extends Sprite {
         DisplayObjectUtil.disableSprite(_tipSkin);
 
         _source = param1;
+        addEventListener(Event.REMOVED_FROM_STAGE, onTargetOut);
         _source.addEventListener(MouseEvent.ROLL_OVER, this.onTargetOver);
         _source.addEventListener(MouseEvent.ROLL_OUT, this.onTargetOut);
     }
 
     public function initData(tips:String):void {
-        this._tips = tips;
+        _tips = tips;
+        if (_tipSkin.parent) {
+            if (tips) onTargetOver(null);
+            else onTargetOut(null);
+        }
     }
 
     private function onTargetOver(param1:MouseEvent):void {
@@ -83,7 +89,7 @@ public class TipsDisplay extends Sprite {
         this.deployTooltip();
     }
 
-    private function onTargetOut(param1:MouseEvent):void {
+    private function onTargetOut(param1:Event):void {
         DisplayObjectUtil.removeFromParent(_tipSkin);
     }
 

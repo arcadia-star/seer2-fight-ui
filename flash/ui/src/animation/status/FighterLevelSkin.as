@@ -1,4 +1,4 @@
-package animation.status.skins {
+package animation.status {
 import flash.display.MovieClip;
 
 public final class FighterLevelSkin extends MovieClip {

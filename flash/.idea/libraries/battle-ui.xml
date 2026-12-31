@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="battle-ui" type="flex">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/ui/battle-ui.swc!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="file://$PROJECT_DIR$/ui/src" />
+    </SOURCES>
+  </library>
+</component>

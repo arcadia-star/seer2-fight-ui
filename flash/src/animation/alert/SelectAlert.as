@@ -2,6 +2,9 @@ package animation.alert {
 import animation.common.*;
 import animation.event.Events;
 
+import com.greensock.TweenLite;
+import com.greensock.easing.Elastic;
+
 import flash.display.MovieClip;
 import flash.display.SimpleButton;
 import flash.display.Sprite;
@@ -12,7 +15,6 @@ import flash.text.TextFormat;
 import ui.common.UI_SelectPet;
 
 import utils.an.DisplayObjectUtil;
-import utils.an.MotionEffects;
 
 public class SelectAlert extends Sprite {
     private var _ui:MovieClip;
@@ -106,18 +108,18 @@ public class SelectAlert extends Sprite {
         }
     }
 
-    private function onMouseOver(param1:MouseEvent):void {
-        var _loc2_:MovieClip = param1.currentTarget as MovieClip;
-        var _curtLight:MovieClip = _loc2_["light"] as MovieClip;
-        _curtLight.gotoAndPlay(0);
-        MotionEffects.execElastic(_loc2_);
+    private function onMouseOver(event:MouseEvent):void {
+        var cell:MovieClip = event.currentTarget as MovieClip;
+        MovieClip(cell["light"]).gotoAndPlay(0);
+        cell.scaleX = cell.scaleY = 0.7;
+        TweenLite.to(cell, 1, {scaleX: 1, scaleY: 1, ease: Elastic.easeOut});
     }
 
-    private function onMouseOut(param1:MouseEvent):void {
-        var _loc2_:MovieClip = param1.currentTarget as MovieClip;
-        var _curtLight:MovieClip = _loc2_["light"] as MovieClip;
-        _curtLight.gotoAndStop(0);
-        MotionEffects.resetScale(_loc2_);
+    private function onMouseOut(event:MouseEvent):void {
+        var cell:MovieClip = event.currentTarget as MovieClip;
+        MovieClip(cell["light"]).gotoAndStop(0);
+        TweenLite.killTweensOf(cell);
+        cell.scaleX = cell.scaleY = 1;
     }
 
     public function initData(message:String, items:Array, confirm:Function = null, cancel:Function = null):void {

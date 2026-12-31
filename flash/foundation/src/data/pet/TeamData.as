@@ -77,7 +77,15 @@ public class TeamData {
         return _slave;
     }
 
+    public function findItem(id:int):ItemData {
+        for each (var item:ItemData in items) {
+            if (item.id == id) return item;
+        }
+        return null;
+    }
+
     public function init():void {
+        _master = _slave = null;
         for (var i:int = 0; i < pets.length; i++) {
             var pet:PetData = pets[i];
             if (pet.position === 1) {

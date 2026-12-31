@@ -18,16 +18,10 @@ public class NormalWeatherDisplay extends MovieClip {
         icon.addChild(_tips);
     }
 
-    public function initData(param1:String, param2:String):void {
-        if (param1) {
-            this._icon.initData(param1);
-            this._tips.visible = true;
-            this._tips.initData(param2);
-            this.back.visible = true;
-        } else {
-            _tips.visible = false;
-            back.visible = false;
-        }
+    public function initData(url:String, tips:String):void {
+        _icon.initData(url);
+        _tips.initData(url ? tips : null);
+        back.visible = _tips.visible = Boolean(url);
     }
 }
 }

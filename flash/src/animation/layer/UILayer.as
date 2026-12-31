@@ -19,6 +19,9 @@ public class UILayer extends Sprite {
     private var _controlPanel:FightControlPanel;
     private var _statusPanel:FightStatusPanel;
     private var _arenaData:ArenaData;
+    // 帧数据可以原地更新，保留上次显示的值而非引用。
+    private var _round:int;
+    private var _masterPid:uint;
 
     public function UILayer() {
         this._controlPanel = new FightControlPanel();
@@ -28,9 +31,12 @@ public class UILayer extends Sprite {
         addChild(_statusPanel);
     }
 
-    public function initData(arenaData:ArenaData, smooth:int):void {
+    public function initData(arenaData:ArenaData, smooth:int, start:Boolean = false):void {
+        var reset:Boolean = start || !_arenaData || _round != arenaData.round || _masterPid != arenaData.left.master.pid;
+        _round = arenaData.round;
+        _masterPid = arenaData.left.master.pid;
         this._arenaData = arenaData;
-        this._controlPanel.initData(arenaData.left);
+        this._controlPanel.initData(arenaData.left, reset);
         this._statusPanel.initData(arenaData, smooth == FrameData.SMOOTH_TRUE);
     }
 

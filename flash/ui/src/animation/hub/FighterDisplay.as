@@ -3,6 +3,7 @@ package animation.hub {
 import animation.common.IconDisplay;
 import animation.common.PetIconDisplay;
 
+import data.pet.ItemData;
 import data.pet.PetData;
 
 import flash.display.MovieClip;
@@ -32,7 +33,7 @@ public class FighterDisplay extends MovieClip {
         back.preeMc.gotoAndStop(1);
     }
 
-    public function initData(fighter:PetData):void {
+    public function initData(fighter:PetData, target:ItemData = null):void {
         _fighter = fighter;
         back.infoMc.lvTxt.text = fighter.level.toString();
         back.infoMc.hpTxt.text = Math.max(fighter.hp, 0) + "/" + fighter.maxHp;
@@ -43,13 +44,12 @@ public class FighterDisplay extends MovieClip {
         _iconDisplayer.initData(fighter.petIcon);
         updatePressStatus(fighter.rate);
 
-        // 倒下的精灵显示为暗色，仍可被选作道具目标。
-        if (fighter.alive <= 0) {
+        mouseEnabled = buttonMode = !target || target.targetPids.indexOf(fighter.pid) >= 0;
+        if (target ? !mouseEnabled : fighter.alive <= 0) {
             DisplayObjectUtil.darkenDisplayObject(this);
         } else {
             DisplayObjectUtil.recoverDisplayObject(this);
         }
-        mouseEnabled = true;
     }
 
     public function pet():PetData {

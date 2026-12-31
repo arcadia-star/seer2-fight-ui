@@ -1,20 +1,21 @@
 package animation.pet {
 import animation.event.Events;
-import animation.ext.ImgPet;
 import animation.layer.BackLayer;
 import animation.layer.FrontLayer;
 import animation.layer.SoundLayer;
+
 import data.FightPet;
 import data.pet.FrameData;
 import data.pet.MoveData;
 import data.pet.PetData;
+
 import enums.FightSide;
 import enums.FighterActionType;
 import enums.SkillCategoryName;
-import flash.events.Event;
+
 import flash.utils.clearTimeout;
 import flash.utils.setTimeout;
-import ui.PetFallback;
+
 import utils.Utils;
 
 // 一次技能释放。攻击动作和受击序列各完成一次，才交还播放权。
@@ -64,34 +65,17 @@ public class MovePlayer {
             bgLayer.vibrate();
             if (move.miss <= 0) soundLayer.playSkillSound(move.soundUrl);
         }
-        var model:PetModel = attacker.model;
-        var useEvent:Boolean = move.hits[0].frame === 0 && !(model.clip is PetFallback);
-        if (useEvent) model.clip.addEventListener("hit", onNativeHit);
-        if (model.clip is ImgPet) {
-            ImgPet(model.clip).prepareAttack(move.hits, !move.effectUrl, move.miss > 0);
-        }
-        model.player.play(label, finishAttack, useEvent ? null : onAttackFrame, useEvent);
+        attacker.model.player.playAttack(label, move, onNativeHit, onAttackFrame, finishAttack);
     }
 
-    private function onNativeHit(event:Event):void {
-        if (cancelled) return;
-        attacker.model.clip.removeEventListener("hit", onNativeHit);
-        attacker.model.player.stopStepping();
+    private function onNativeHit():void {
         playPoint(move.hits[nextHit++].damages);
     }
 
     private function onAttackFrame(current:int, total:int):void {
         var points:Array = move.hits;
-        var fallback:PetFallback = attacker.model.clip as PetFallback;
-        var image:ImgPet = attacker.model.clip as ImgPet;
         while (!cancelled && nextHit < points.length) {
-            var frame:int = points[nextHit].frame;
-            if (image) {
-                frame = image.mappedHitFrame(points, nextHit);
-            } else if (fallback) {
-                frame = points.length == 1 ? fallback.hitFrame(total)
-                    : Math.ceil((nextHit + 1) * total / (points.length + 1));
-            }
+            var frame:int = attacker.model.player.hitFrame(points, nextHit, total);
             if (frame > total) {
                 cancel();
                 throw new RangeError("打击帧 " + frame + " 超出动作总帧数 " + total);
@@ -104,7 +88,7 @@ public class MovePlayer {
     private function finishAttack():void {
         if (cancelled) return;
         // 单点模型没有派发原生命中事件时，沿用收招命中的规则。
-        if (nextHit == 0) onNativeHit(null);
+        if (nextHit == 0) onNativeHit();
         if (cancelled) return;
         attacker.model.player.setPose(source.pose);
         partDone();
@@ -126,7 +110,7 @@ public class MovePlayer {
     private function onHit(damage:int, moreInPoint:Boolean):void {
         if (cancelled) return;
         remaining--;
-        if (attacker.model.clip is ImgPet) ImgPet(attacker.model.clip).pulseImpact();
+        attacker.model.player.pulseImpact();
         if (notify != null) notify(Events.frameMoveHit());
         if (cancelled) return;
         if (first) playHitStart();
@@ -164,10 +148,7 @@ public class MovePlayer {
         cancelled = true;
         for each (var timer:uint in timers) clearTimeout(timer);
         timers.length = 0;
-        if (attacker) {
-            attacker.model.clip.removeEventListener("hit", onNativeHit);
-            attacker.model.player.cancel();
-        }
+        if (attacker) attacker.model.player.cancel();
         if (defender) defender.model.player.cancel();
     }
 

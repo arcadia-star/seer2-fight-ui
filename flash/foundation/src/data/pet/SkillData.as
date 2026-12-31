@@ -1,4 +1,6 @@
 package data.pet {
+import enums.SkillCategoryName;
+
 public class SkillData {
     public var id:int;
     public var name:String;
@@ -8,6 +10,10 @@ public class SkillData {
     public var typeIcon:String;
     public var tips:String;
     public var enable:Boolean;
+
+    public function get isSuperSkill():Boolean {
+        return category == SkillCategoryName.POW || category == SkillCategoryName.POW_INTERCOURSE;
+    }
 
     public static function from(obj:Object):SkillData {
         var target:SkillData = new SkillData();

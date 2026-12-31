@@ -66,15 +66,16 @@ public class ItemPanel extends MovieClip {
         DisplayObjectUtil.removeFromParent(_tip);
     }
 
-    public function initData(items:Vector.<ItemData>):void {
+    public function initData(items:Vector.<ItemData>, resetPage:Boolean = false):void {
         _items = items;
-        showPage(0);
+        showPage(resetPage ? 0 : _pageIndex);
     }
 
     private function showPage(page:int):void {
+        page = Math.min(page, int((_items.length - 1) / _slots.length));
         var start:int = page * _slots.length;
-        if (page < 0 || (page > 0 && start >= _items.length)) return;
 
+        DisplayObjectUtil.removeFromParent(_tip);
         _pageIndex = page;
         for (var i:int = 0; i < _slots.length; i++) {
             var index:int = start + i;

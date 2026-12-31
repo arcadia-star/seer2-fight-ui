@@ -48,12 +48,13 @@ jobs:
           air-version: '50.0.1.1'
           accept-license: true
 
-      - name: Build Foundation and players
+      - name: Build Foundation, battle-resource and players
         run: |
           export AIR_SDK_HOME="$AIR_HOME"
           test -s flash/ui/battle-ui.swc
           bash flash/build.sh
           test -s flash/foundation/foundation.swc
+          test -s flash/resource/battle-resource.swc
 
       - name: Archive matching Flash libraries
         uses: actions/upload-artifact@v4
@@ -61,6 +62,7 @@ jobs:
           name: flash-libraries
           path: |
             flash/foundation/foundation.swc
+            flash/resource/battle-resource.swc
             flash/ui/battle-ui.swc
           if-no-files-found: error
 

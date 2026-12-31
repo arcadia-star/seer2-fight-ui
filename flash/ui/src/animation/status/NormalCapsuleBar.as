@@ -79,21 +79,26 @@ public class NormalCapsuleBar extends MovieClip {
         for (var i:int = 0; i < _backVec.length; i++) {
             var slot:CapsuleSlot = _backVec[i];
             var icon:PetIconDisplay = _petIconVec[i];
-            slot.visible = i < pets.length;
-            if (!slot.visible) {
-                icon.visible = false;
-                _tipVec[i].visible = false;
-                continue;
-            }
-
-            var pet:PetData = pets[i];
+            var pet:PetData = i < pets.length ? pets[i] : null;
             var tip:CapsuleTag = _tipVec[i];
-            icon.initData(pet.petIcon);
-            icon.visible = !pet.ext || pet.ext.showIcon;
-            if (icon.visible) {
-                reveal(slot.capsule);
-                reveal(slot.back);
-                reveal(slot.cover);
+            slot.visible = pet != null;
+            var show:Boolean = pet && (!pet.ext || pet.ext.showIcon);
+            icon.initData(show ? pet.petIcon : null);
+            if (show != icon.visible) {
+                icon.visible = show;
+                if (show) {
+                    reveal(slot.capsule);
+                    reveal(slot.back);
+                    reveal(slot.cover);
+                } else {
+                    slot.capsule.gotoAndStop(1);
+                    slot.back.gotoAndStop(1);
+                    slot.cover.gotoAndStop(1);
+                }
+            }
+            if (!pet) {
+                tip.visible = false;
+                continue;
             }
             tip.nameTxt.text = icon.visible ? pet.name : "???";
             tip.hpTxt.text = icon.visible ? pet.hp + "/" + pet.maxHp : "???/???";

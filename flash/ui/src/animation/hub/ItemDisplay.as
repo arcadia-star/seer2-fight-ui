@@ -22,6 +22,7 @@ public class ItemDisplay extends MovieClip {
     private var _iconDisplay:IconDisplay;
 
     private var _numSprite:Sprite;
+    private var _shownCount:int;
 
     public function ItemDisplay() {
         this.mouseChildren = false;
@@ -33,33 +34,21 @@ public class ItemDisplay extends MovieClip {
         DisplayObjectUtil.disableSprite(this);
     }
 
-    public function initData(param1:ItemData):void {
-        if (_info === param1) {
-            return;
-        }
-        if (!param1) {
-            DisplayObjectUtil.disableSprite(this);
-            DisplayObjectUtil.removeFromParent(_numSprite);
-            this._numSprite = null;
-            this._iconDisplay.initData(null);
-            this._info = null;
-            return;
-        }
+    public function initData(item:ItemData):void {
+        _info = item;
+        mouseEnabled = item != null;
+        _iconDisplay.initData(item ? item.icon : null);
 
-        DisplayObjectUtil.enableSprite(this);
-        if (param1.count <= 1) {
-            DisplayObjectUtil.removeFromParent(_numSprite);
-            this._numSprite = null;
-        } else if (!_info || _info.count !== param1.count) {
-            DisplayObjectUtil.removeFromParent(_numSprite);
-            this._numSprite = UINumberGenerator.generateItemNumber(param1.count);
+        var amount:int = item ? item.count : 0;
+        if (amount == _shownCount) return;
+        _shownCount = amount;
+        DisplayObjectUtil.removeFromParent(_numSprite);
+        _numSprite = null;
+        if (amount > 1) {
+            _numSprite = UINumberGenerator.generateItemNumber(amount);
             _numSprite.x = -_numSprite.width;
-            _numSprite.mouseChildren = false;
-            _numSprite.mouseEnabled = false;
             count.addChild(_numSprite);
         }
-        this._iconDisplay.initData(param1.icon);
-        this._info = param1;
     }
 
     public function item():ItemData {

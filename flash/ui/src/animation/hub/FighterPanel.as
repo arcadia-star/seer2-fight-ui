@@ -42,14 +42,15 @@ public class FighterPanel extends MovieClip {
         });
     }
 
-    public function initData(pets:Vector.<PetData>):void {
+    public function initData(pets:Vector.<PetData>, resetPage:Boolean = false, target:ItemData = null):void {
         _pets = pets;
-        showPage(0);
+        _targetItem = target;
+        showPage(resetPage ? 0 : _page);
     }
 
     private function showPage(page:int):void {
+        page = Math.min(page, int((_pets.length - 1) / _fighterDisplayVec.length));
         var start:int = page * _fighterDisplayVec.length;
-        if (page < 0 || (page > 0 && start >= _pets.length)) return;
 
         DisplayObjectUtil.removeFromParent(_tip);
         _page = page;
@@ -57,16 +58,21 @@ public class FighterPanel extends MovieClip {
             var display:FighterDisplay = _fighterDisplayVec[i];
             var index:int = start + i;
             display.visible = index < _pets.length;
-            if (display.visible) display.initData(_pets[index]);
+            if (display.visible) display.initData(_pets[index], _targetItem);
         }
         prev.visible = next.visible = _pets.length > _fighterDisplayVec.length;
         prev.enabled = prev.mouseEnabled = page > 0;
         next.enabled = next.mouseEnabled = start + _fighterDisplayVec.length < _pets.length;
     }
 
+    internal function get targetItem():ItemData {
+        return _targetItem;
+    }
+
     public function setTargetItem(item:ItemData):void {
-        this._targetItem = item;
-        DisplayObjectUtil.removeFromParent(this._tip);
+        if (_targetItem == item) return;
+        _targetItem = item;
+        showPage(_page);
     }
 
     private function onMouseOver(event:MouseEvent):void {
@@ -85,7 +91,6 @@ public class FighterPanel extends MovieClip {
         var display:FighterDisplay = FighterDisplay(event.currentTarget);
         var pid:uint = display.pet().pid;
         if (this._targetItem) {
-            if (this._targetItem.targetPids.indexOf(pid) < 0) return;
             var item:int = this._targetItem.id;
             setTargetItem(null);
             this.dispatchEvent(OperateEvent.item(item, pid));

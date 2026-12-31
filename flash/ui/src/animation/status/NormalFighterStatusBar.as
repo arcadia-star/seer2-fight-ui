@@ -1,7 +1,6 @@
 package animation.status {
 import animation.common.IconDisplay;
 import animation.common.PetIconDisplay;
-import animation.status.skins.FighterLevelSkin;
 
 import data.pet.PetData;
 

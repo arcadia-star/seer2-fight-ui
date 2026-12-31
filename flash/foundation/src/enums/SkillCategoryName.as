@@ -30,8 +30,5 @@ public class SkillCategoryName {
         return FighterActionType.ATK_PHY;
     }
 
-    public static function pow():Array {
-        return [POW, POW_INTERCOURSE];
-    }
 }
 }

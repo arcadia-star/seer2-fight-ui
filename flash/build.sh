@@ -14,11 +14,12 @@ compile() {
     -library-path lib/greensock-taomee.swc \
     -library-path+=lib/as3corelib.swc \
     -library-path+=foundation/foundation.swc \
+    -library-path+=resource/battle-resource.swc \
     "$@" \
     -warnings=false "-output=$output" "$input"
 }
 
-sh foundation/build.sh
+sh resource/build.sh
 mkdir -p out
 compile src/FramePlayer.as out/FramePlayer.swf -include-libraries+=ui/battle-ui.swc
 if [ "${1:-}" = "--frame-only" ]; then exit 0; fi

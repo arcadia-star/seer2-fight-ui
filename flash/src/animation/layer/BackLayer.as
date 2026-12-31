@@ -1,20 +1,19 @@
 package animation.layer {
-
+import animation.camera.HorizontalDrifting;
+import animation.camera.VerticalVibration;
 import animation.event.Events;
-import enums.FightSide;
-import flash.events.ErrorEvent;
-import ui.UI_Map0;
 
 import flash.display.DisplayObject;
 import flash.display.Sprite;
+import flash.events.ErrorEvent;
+
+import ui.UI_Map0;
 
 import utils.CacheUtils;
-import utils.an.ArenaUtil;
 import utils.an.DisplayObjectUtil;
-import utils.an.vibration.DriftDirection;
-import utils.an.vibration.VerticalVibration;
 
 public class BackLayer extends Sprite {
+    private const _drifting:HorizontalDrifting = new HorizontalDrifting();
     private const _groundVibration:VerticalVibration = new VerticalVibration();
     private const _frontVibration:VerticalVibration = new VerticalVibration();
     private var _url:String;
@@ -25,10 +24,11 @@ public class BackLayer extends Sprite {
 
     public function initData(url:String):void {
         if (url === _url) {
-            return
+            return;
         }
         if (_cancel != null) _cancel();
         _cancel = null;
+        _drifting.dispose();
         _groundVibration.dispose();
         _frontVibration.dispose();
         _front = null;
@@ -56,15 +56,7 @@ public class BackLayer extends Sprite {
     }
 
     public function drift(side:int):void {
-        if (!_ground) {
-            return;
-        }
-        if (side == FightSide.LEFT) {
-            ArenaUtil.startDrift(DriftDirection.LEFT, _ground);
-        } else {
-            ArenaUtil.startDrift(DriftDirection.RIGHT, _ground);
-        }
-
+        if (_ground) _drifting.drift(side, _ground);
     }
 
     public function vibrate():void {

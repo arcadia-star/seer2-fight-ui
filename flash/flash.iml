@@ -5,13 +5,24 @@
       <configuration name="flash" pure-as="true" output-type="RuntimeLoadedModule" main-class="FramePlayer" output-file="FramePlayer.swf" output-folder="$MODULE_DIR$/out/production/flash">
         <dependencies target-player="32.0">
           <entries>
+            <entry module-name="foundation" build-configuration-name="foundation">
+              <dependency linkage="Merged" />
+            </entry>
+            <entry module-name="battle-resource" build-configuration-name="battle-resource">
+              <dependency linkage="Merged" />
+            </entry>
             <entry library-name="lib" library-level="project">
               <dependency linkage="Merged" />
+            </entry>
+            <entry library-name="battle-ui" library-level="project">
+              <dependency linkage="Include" />
             </entry>
           </entries>
           <sdk name="AIRSDK_50.2.5.1" />
         </dependencies>
-        <compiler-options />
+        <compiler-options>
+          <option name="additionalOptions" value="-single-thread=true" />
+        </compiler-options>
         <packaging-air-desktop />
         <packaging-android />
         <packaging-ios />
@@ -26,6 +37,9 @@
     </content>
     <orderEntry type="jdk" jdkName="AIRSDK_50.2.5.1" jdkType="Flex SDK Type (new)" />
     <orderEntry type="sourceFolder" forTests="false" />
+    <orderEntry type="module" module-name="foundation" exported="" />
+    <orderEntry type="module" module-name="battle-resource" exported="" />
     <orderEntry type="library" exported="" name="lib" level="project" />
+    <orderEntry type="library" exported="" name="battle-ui" level="project" />
   </component>
 </module>

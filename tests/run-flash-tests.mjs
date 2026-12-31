@@ -67,6 +67,7 @@ function compileTestSuite(airSdk, outSwf) {
         path.join(repoRoot, 'flash', 'lib', 'greensock-taomee.swc'),
         `-library-path+=${path.join(repoRoot, 'flash', 'lib', 'as3corelib.swc')}`,
         `-library-path+=${path.join(repoRoot, 'flash', 'foundation', 'foundation.swc')}`,
+        `-library-path+=${path.join(repoRoot, 'flash', 'resource', 'battle-resource.swc')}`,
         `-include-libraries+=${path.join(repoRoot, 'flash', 'ui', 'battle-ui.swc')}`,
         '-warnings=false',
         `-output=${outSwf}`,

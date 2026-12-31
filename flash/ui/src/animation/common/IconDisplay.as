@@ -3,13 +3,11 @@ package animation.common {
 import animation.event.Events;
 import flash.events.ErrorEvent;
 import flash.display.DisplayObject;
-import flash.display.MovieClip;
 import flash.display.Sprite;
 import flash.events.Event;
 import flash.geom.Rectangle;
 
 import ui.IconFallback;
-
 import utils.CacheUtils;
 import utils.an.DisplayObjectUtil;
 
@@ -47,7 +45,7 @@ public class IconDisplay extends Sprite {
 
     public function initData(url:String):void {
         if (url === _url) {
-            return
+            return;
         }
         if (_cancel != null) _cancel();
         _cancel = null;
@@ -58,12 +56,19 @@ public class IconDisplay extends Sprite {
     }
 
     private function loadIcon(url:String):void {
-        _cancel = CacheUtils.loadItem(url, function(obj:DisplayObject):void {
-            showIcon(mayWrapIcon(url, obj));
-        }, function(error:ErrorEvent):void {
-            showIcon(new IconFallback());
-            dispatchEvent(Events.resourceWarning("图标加载失败，使用默认图标", error));
-        });
+        _cancel = CacheUtils.loadItem(url, function (icon:DisplayObject):void {
+            if (url.indexOf("res/pet/icon/") >= 0) {
+                icon.scrollRect = new Rectangle(0, 0, 54, 54);
+            } else if (url.indexOf("res/skill/sideEffect/") >= 0) {
+                icon.scrollRect = new Rectangle(0, 0, 30, 30);
+            }
+            showIcon(icon);
+        }, loadFailed);
+    }
+
+    private function loadFailed(error:ErrorEvent):void {
+        showIcon(new IconFallback());
+        dispatchEvent(Events.resourceWarning("图标加载失败，使用默认图标", error));
     }
 
     private function showIcon(obj:DisplayObject):void {
@@ -82,15 +87,11 @@ public class IconDisplay extends Sprite {
         if (!_icon || isNaN(_maxWidth)) {
             return;
         }
-        DisplayObjectUtil.setSize(_icon, _maxWidth, _maxHeight);
-        // CroppedMovieClip 已通过 scrollRect 对齐到 (0, 0, width, height)，getBounds 会忽略 scrollRect，故跳过
-        if (!(_icon is CroppedMovieClip)) {
-            var b:Rectangle = _icon.getBounds(this);
-            if (b.width > 0 && b.height > 0) {
-                _icon.x += (_maxWidth - b.width) / 2 - b.left;
-                _icon.y += (_maxHeight - b.height) / 2 - b.top;
-            }
-        }
+        var bounds:Rectangle = _icon.scrollRect || _icon.getBounds(_icon);
+        var scale:Number = Math.min(_maxWidth / bounds.width, _maxHeight / bounds.height);
+        _icon.scaleX = _icon.scaleY = scale;
+        _icon.x = (_maxWidth - bounds.width * scale) / 2 - bounds.left * scale;
+        _icon.y = (_maxHeight - bounds.height * scale) / 2 - bounds.top * scale;
     }
 
     public function setSize(param1:Number):void {
@@ -113,25 +114,13 @@ public class IconDisplay extends Sprite {
         if (scaleX) {
             this._scaleX = scaleX;
         }
-        if (scaleX) {
+        if (scaleY) {
             this._scaleY = scaleY;
         }
         if (_icon) {
             _icon.scaleX = scaleX;
             _icon.scaleY = scaleY;
         }
-    }
-
-    private static function mayWrapIcon(url:String, obj:DisplayObject):DisplayObject {
-        if (url.indexOf("res/pet/icon/") !== -1) {
-            return new CroppedMovieClip(obj as MovieClip, 54, 54);
-        }
-
-        if (url.indexOf("res/skill/sideEffect/") !== -1) {
-            return new CroppedMovieClip(obj as MovieClip, 30, 30);
-        }
-
-        return obj;
     }
 }
 }

@@ -3,8 +3,6 @@ import animation.event.OperateEvent;
 
 import data.pet.SkillData;
 
-import enums.SkillCategoryName;
-
 import flash.display.MovieClip;
 import flash.display.SimpleButton;
 import flash.events.MouseEvent;
@@ -45,11 +43,11 @@ public class SkillPanel extends MovieClip {
         button.addEventListener(MouseEvent.MOUSE_OUT, onSkillBtnOut);
     }
 
-    public function initData(skills:Vector.<SkillData>):void {
+    public function initData(skills:Vector.<SkillData>, resetPage:Boolean = false):void {
         _skills = new Vector.<SkillData>();
         var power:SkillData;
         for each (var skill:SkillData in skills) {
-            if (SkillCategoryName.pow().indexOf(skill.category) >= 0) {
+            if (skill.isSuperSkill) {
                 if (!power) power = skill;
             } else {
                 _skills.push(skill);
@@ -57,12 +55,12 @@ public class SkillPanel extends MovieClip {
         }
         superSkill.visible = power != null;
         if (power) superSkill.initData(power);
-        showPage(0);
+        showPage(resetPage ? 0 : _page);
     }
 
     private function showPage(page:int):void {
+        page = Math.min(page, int((_skills.length - 1) / _skillBtnVec.length));
         var start:int = page * _skillBtnVec.length;
-        if (page < 0 || (page > 0 && start >= _skills.length)) return;
 
         hideTip();
         _page = page;

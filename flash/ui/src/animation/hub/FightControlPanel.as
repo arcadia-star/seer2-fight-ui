@@ -42,12 +42,20 @@ public class FightControlPanel extends MovieClip {
         this.hub.addEventListener(Events.BTN_SETTING_CLICK, this.onSettingClick);
     }
 
-    public function initData(teamData:TeamData):void {
-        this.skills.initData(teamData.master.skills);
-        this.fighters.initData(teamData.pets);
-        this.items.initData(teamData.items);
-        this.capsules.initData(teamData.capsules);
-        reset();
+    public function initData(team:TeamData, resetPage:Boolean = false):void {
+        var target:ItemData;
+        if (!resetPage && fighters.targetItem) {
+            target = team.findItem(fighters.targetItem.id);
+            if (!target || !target.targetPids || !target.count) {
+                target = null;
+                setCurrentPanel(items);
+            }
+        }
+        skills.initData(team.master.skills, resetPage);
+        fighters.initData(team.pets, resetPage, target);
+        items.initData(team.items, resetPage);
+        capsules.initData(team.capsules, resetPage);
+        if (resetPage || !_currentPanel) reset();
     }
 
     public function reset():void {

@@ -47,7 +47,7 @@ public class DemoPlayer extends Sprite {
         var _text:TextField = new TextField();
         _text.textColor = 0xff0000;
         addChild(_text);
-        Utils.loadText(config.playUrl || "../../public/demo/mock.json", function (data:String):void {
+        CacheUtils.loadText(config.playUrl || "../../public/demo/mock.json", function (data:String):void {
             var framesData:FramesData = FramesData.from(Utils.jsonParse(data));
             framePlayer.updateAnimationMode(framesData.animationMode);
             framePlayer.updateUiStyle(framesData.uiStyle);
@@ -71,7 +71,7 @@ public class DemoPlayer extends Sprite {
 
     private function play():void {
         var frame:FrameData;
-        Utils.loadText(config.playUrl || "../../public/demo/mock.json", function (data:String):void {
+        CacheUtils.loadText(config.playUrl || "../../public/demo/mock.json", function (data:String):void {
             var framesData:FramesData = FramesData.from(Utils.jsonParse(data));
             framePlayer.updateAnimationMode(framesData.animationMode);
             framePlayer.updateUiStyle(framesData.uiStyle);

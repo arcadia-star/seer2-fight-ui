@@ -39,7 +39,7 @@ jobs:
           air-version: '50.0.1.1'
           accept-license: true
 
-      - name: Build Foundation and SNAPSHOT players
+      - name: Build Foundation, battle-resource and SNAPSHOT players
         run: |
           set -euo pipefail
           export AIR_SDK_HOME="$AIR_HOME"
@@ -52,6 +52,7 @@ jobs:
           test -s flash/ui/battle-ui.swc
           bash flash/build.sh
           test -s flash/foundation/foundation.swc
+          test -s flash/resource/battle-resource.swc
           mkdir -p release-assets
           for file in public/FightPlayer.swf public/demo/DemoPlayer.swf public/FallbackFont.swf flash/out/FramePlayer.swf; do
             test -s "$file"

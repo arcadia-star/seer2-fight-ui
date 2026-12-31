@@ -6,9 +6,6 @@ import data.pet.PetData;
 import flash.display.MovieClip;
 import flash.display.Sprite;
 
-import utils.an.DisplayObjectUtil;
-import utils.ds.HashMap;
-
 public class NormalBuffIconBar extends MovieClip {
     public var origin:Sprite;
     public var column:Sprite;
@@ -20,9 +17,7 @@ public class NormalBuffIconBar extends MovieClip {
     private var _rowX:Number;
     private var _rowY:Number;
     private var _maxLine:uint;
-    private var _iconMap:HashMap = new HashMap();
-    private var _iconMap2:HashMap = new HashMap();
-    private var _iconMap3:HashMap = new HashMap();
+    private const _icons:Vector.<NormalBuffIcon> = new Vector.<NormalBuffIcon>();
 
     public function NormalBuffIconBar() {
         _columnX = this.column.x - origin.x;
@@ -32,90 +27,39 @@ public class NormalBuffIconBar extends MovieClip {
         _maxLine = int((lineEnd.x - origin.x) / _columnX);
     }
 
-    public function initData(param1:PetData):void {
-        DisplayObjectUtil.removeAllChildren(items);
-        var buffs:Vector.<BuffData> = param1.buffs;
-        var itemBuffs:Vector.<BuffData> = buildItemBuffs(param1.items);
-        var lvBuffs:Vector.<BuffData> = buildLvBuffs(param1);
-        for (var idx:int = 0; idx < buffs.length + itemBuffs.length + lvBuffs.length; idx++) {
-            var buff:BuffData;
-            var buffIcon:NormalBuffIcon
-            if (idx < lvBuffs.length) {
-                buff = lvBuffs[idx];
-                if (!_iconMap2.containsKey(buff.id)) {
-                    _iconMap2.add(buff.id, new NormalBuffIcon());
-                }
-                buffIcon = _iconMap2.getValue(buff.id);
-                buffIcon.setShowNumMin(1);
-            } else if (idx < itemBuffs.length + lvBuffs.length) {
-                buff = itemBuffs[idx - lvBuffs.length];
-                if (!_iconMap3.containsKey(buff.id)) {
-                    _iconMap3.add(buff.id, new NormalBuffIcon());
-                }
-                buffIcon = _iconMap3.getValue(buff.id);
-            } else {
-                buff = buffs[idx - itemBuffs.length - lvBuffs.length];
-                if (!_iconMap.containsKey(buff.id)) {
-                    _iconMap.add(buff.id, new NormalBuffIcon());
-                }
-                buffIcon = _iconMap.getValue(buff.id);
-            }
-            var colIndex:int = idx % _maxLine;
-            var rowIndex:int = int(idx / _maxLine);
-            buffIcon.view.x = origin.x + colIndex * _columnX + rowIndex * _rowX;
-            buffIcon.view.y = origin.y + colIndex * _columnY + rowIndex * _rowY;
-            buffIcon.initData(buff);
-            items.addChild(buffIcon.view);
+    public function initData(pet:PetData):void {
+        var index:int = 0;
+        function trait(value:int, name:String, key:String):void {
+            if (value == 0) return;
+            var url:String = "internal://UI_FightFighterTrait" + (value > 0 ? "Increase_" : "Decrease_") + key;
+            var count:int = Math.abs(value);
+            slot(index++).initData(url, name + (value > 0 ? "强化" : "弱化") + "[" + count + "]", count, 1);
         }
+
+        trait(pet.atk, "物攻", "Atk");
+        trait(pet.def, "物防", "Defense");
+        trait(pet.spa, "特攻", "SpecialAtk");
+        trait(pet.spd, "特防", "SpecialDefense");
+        trait(pet.spe, "速度", "Speed");
+        for each (var item:ItemData in pet.items) {
+            slot(index++).initData(item.icon, item.tips, item.count);
+        }
+        for each (var buff:BuffData in pet.buffs) {
+            slot(index++).initData(buff.icon, buff.tips, buff.count);
+        }
+        while (_icons.length > index) items.removeChild(_icons.pop().view);
     }
 
-    private function buildLvBuffs(param1:PetData):Vector.<BuffData> {
-        const TRAIT_ATK:uint = 10001;
-        const TRAIT_DEFENCE:uint = 10002;
-        const TRAIT_SPECIAL_ATK:uint = 10003;
-        const TRAIT_SPECIAL_DEFENCE:uint = 10004;
-        const TRAIT_SPEED:uint = 10005;
-        var buffs:Vector.<BuffData> = new Vector.<BuffData>();
-
-        function add(id:int, name:String, typ:String, count:int):void {
-            if (count !== 0) {
-                var buff:BuffData = new BuffData();
-                buff.id = id;
-                buff.name = name + (count > 0 ? "强化" : "弱化");
-                buff.icon = "internal://UI_FightFighterTrait" + (count > 0 ? "Increase" : "Decrease") + "_" + typ;
-                buff.count = count > 0 ? count : -count;
-                buff.tips = buff.name + "[" + buff.count + "]";
-                buffs.push(buff);
-            }
-        }
-
-        add(TRAIT_ATK, "物攻", "Atk", param1.atk);
-        add(TRAIT_DEFENCE, "物防", "Defense", param1.def);
-        add(TRAIT_SPECIAL_ATK, "特攻", "SpecialAtk", param1.spa);
-        add(TRAIT_SPECIAL_DEFENCE, "特防", "SpecialDefense", param1.spd);
-        add(TRAIT_SPEED, "速度", "Speed", param1.spe);
-        return buffs;
-    }
-
-    private function buildItemBuffs(param1:Vector.<ItemData>):Vector.<BuffData> {
-        var res:Vector.<BuffData> = new Vector.<BuffData>();
-        if (!param1) {
-            return res;
-        }
-        for (var i:int = 0; i < param1.length; i++) {
-            res.push(buildItemBuff(param1[i]));
-        }
-        return res;
-    }
-
-    private function buildItemBuff(obj:ItemData):BuffData {
-        var target:BuffData = new BuffData();
-        target.id = obj.id;
-        target.name = obj.name;
-        target.icon = obj.icon
-        target.tips = obj.tips
-        target.count = obj.count
-        return target;
+    private function slot(index:int):NormalBuffIcon {
+        if (index < _icons.length) return _icons[index];
+        var icon:NormalBuffIcon = new NormalBuffIcon();
+        var col:int = index % _maxLine;
+        var rowIndex:int = int(index / _maxLine);
+        icon.view.x = origin.x + col * _columnX + rowIndex * _rowX;
+        icon.view.y = origin.y + col * _columnY + rowIndex * _rowY;
+        _icons.push(icon);
+        items.addChild(icon.view);
+        return icon;
     }
 }
 }

@@ -5,6 +5,7 @@ import flash.system.ApplicationDomain;
 
 // 缓存中保存原生域、位图和声音。向播放器交付导出类，不共享显示实例。
 internal final class ResourcePool {
+    private static const INTERNAL:String = "internal://";
     private static const POOL:String = "com.taomee.seer2.core.cache.FrameResourcePool";
     private static const domain:ApplicationDomain = ApplicationDomain.currentDomain;
     private static const shared:Class = domain.hasDefinition(POOL) ? domain.getDefinition(POOL) as Class : null;
@@ -16,6 +17,11 @@ internal final class ResourcePool {
     }
 
     public static function get(kind:String, url:String):* {
+        if (url.indexOf(INTERNAL) == 0) {
+            var symbol:String = "battle.skin." + url.slice(INTERNAL.length);
+            var type:Class = Class(domain.getDefinition(symbol));
+            return kind == "map" || kind == "sound" ? new type() : type;
+        }
         if (kind == "map") return null;
         var raw:* = shared ? shared.get(kind, url) : pool(kind).get(url);
         return raw == null ? null : resolve(kind, raw);

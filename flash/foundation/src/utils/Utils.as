@@ -4,12 +4,7 @@ import flash.display.MovieClip;
 import flash.display.Stage;
 import flash.events.Event;
 import flash.events.IEventDispatcher;
-import flash.events.IOErrorEvent;
-import flash.events.SecurityErrorEvent;
 import flash.external.ExternalInterface;
-import flash.net.URLLoader;
-import flash.net.URLLoaderDataFormat;
-import flash.net.URLRequest;
 import flash.utils.clearTimeout;
 import flash.utils.setTimeout;
 
@@ -36,21 +31,6 @@ public class Utils {
                 dispatcher.removeEventListener(name, handle);
             }
         }
-    }
-
-    public static function loadText(url:String, cb:Function, onError:Function = null):void {
-        var loader:URLLoader = new URLLoader();
-        loader.dataFormat = URLLoaderDataFormat.TEXT;
-        loader.addEventListener(Event.COMPLETE, function (event:Event):void {
-            cb(loader.data)
-        });
-        loader.addEventListener(IOErrorEvent.IO_ERROR, function (event:Event):void {
-            onError && onError(event)
-        });
-        loader.addEventListener(SecurityErrorEvent.SECURITY_ERROR, function (event:Event):void {
-            onError && onError(event)
-        });
-        loader.load(new URLRequest(url));
     }
 
     public static function callJs(func:String, type0:String, data:Object = null, version:Object = null):void {
