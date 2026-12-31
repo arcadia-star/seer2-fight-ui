@@ -31,5 +31,22 @@ flash-single/
 
 *.iml
 
+# Share Flash modules and project-relative Flex libraries.
+!/flash/flash.iml
+!/flash/foundation/foundation.iml
+!/flash/resource/battle-resource.iml
+!/flash/ui/battle-ui.iml
+!/flash/.idea/
+/flash/.idea/*
+!/flash/.idea/modules.xml
+!/flash/.idea/libraries/
+/flash/.idea/libraries/*
+!/flash/.idea/libraries/lib.xml
+!/flash/.idea/libraries/battle-ui.xml
+
 # Animate HTML publication output
 flash/src/_assets/*.html
+
+# Generated SWC libraries
+/flash/foundation/foundation.swc
+/flash/resource/battle-resource.swc

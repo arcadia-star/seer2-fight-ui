@@ -7,6 +7,7 @@ import animation.status.SPTFightStatusPanel;
 import animation.status.YuCunFightStatusPanel;
 
 import data.pet.ArenaData;
+import data.pet.FrameData;
 import data.pet.MoveData;
 
 import flash.display.Sprite;
@@ -18,9 +19,11 @@ public class UILayer extends Sprite {
     private var _controlPanel:FightControlPanel;
     private var _statusPanel:FightStatusPanel;
     private var _arenaData:ArenaData;
+    // 帧数据可以原地更新，保留上次显示的值而非引用。
+    private var _round:int;
+    private var _masterPid:uint;
 
     public function UILayer() {
-        // 直接实例化 FightControlPanel，避免 ASC 2.0 嵌套 Embed UI_FightControlLayout 时偶发丢失子元件类绑定（AIR Error #1034）
         this._controlPanel = new FightControlPanel();
         this._controlPanel.y = 550;
         this._statusPanel = new FightStatusPanel();
@@ -28,10 +31,13 @@ public class UILayer extends Sprite {
         addChild(_statusPanel);
     }
 
-    public function initData(arenaData:ArenaData, smooth:int):void {
+    public function initData(arenaData:ArenaData, smooth:int, start:Boolean = false):void {
+        var reset:Boolean = start || !_arenaData || _round != arenaData.round || _masterPid != arenaData.left.master.pid;
+        _round = arenaData.round;
+        _masterPid = arenaData.left.master.pid;
         this._arenaData = arenaData;
-        this._controlPanel.initData(arenaData.left);
-        this._statusPanel.initData(arenaData, smooth);
+        this._controlPanel.initData(arenaData.left, reset);
+        this._statusPanel.initData(arenaData, smooth == FrameData.SMOOTH_TRUE);
     }
 
     public function playAnger(side:int, before:int, after:int):void {
@@ -85,7 +91,7 @@ public class UILayer extends Sprite {
         DisplayUtil.replaceChild(_statusPanel, next);
         _statusPanel = next;
         if (_arenaData) {
-            this._statusPanel.initData(_arenaData, 0);
+            this._statusPanel.initData(_arenaData, false);
         }
     }
 

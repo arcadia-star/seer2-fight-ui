@@ -8,13 +8,12 @@ import animation.layer.SoundLayer;
 import animation.layer.UILayer;
 
 import data.donotmodify.BuildVersion;
-
 import data.pet.EndData;
 import data.pet.FrameData;
 
 import flash.display.Sprite;
-import flash.events.TextEvent;
 import flash.events.Event;
+import flash.events.TextEvent;
 import flash.system.System;
 import flash.text.TextField;
 import flash.utils.setInterval;
@@ -153,7 +152,7 @@ public class FramePlayer extends Sprite {
             });
             if (!checkVersion(version)) return;
             bgLayer.initData(frame.data.mapSwf);
-            uiLayer.initData(frame.data, 0);
+            uiLayer.initData(frame.data, 0, true);
         } else if (frame.end) {
             loadFrame(function ():void {
                 if (!checkVersion(version)) {

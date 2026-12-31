@@ -1,0 +1,10 @@
+<component name="libraryTable">
+  <library name="lib" type="flex">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/lib/greensock-taomee.swc!/" />
+      <root url="jar://$PROJECT_DIR$/lib/as3corelib.swc!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

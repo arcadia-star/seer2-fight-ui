@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/flash.iml" filepath="$PROJECT_DIR$/flash.iml" />
+      <module fileurl="file://$PROJECT_DIR$/foundation/foundation.iml" filepath="$PROJECT_DIR$/foundation/foundation.iml" />
+      <module fileurl="file://$PROJECT_DIR$/resource/battle-resource.iml" filepath="$PROJECT_DIR$/resource/battle-resource.iml" />
+      <module fileurl="file://$PROJECT_DIR$/ui/battle-ui.iml" filepath="$PROJECT_DIR$/ui/battle-ui.iml" />
+    </modules>
+  </component>
+</project>

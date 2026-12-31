@@ -154,11 +154,71 @@ fight-ui/
   结构的战斗数据。
 - **用途**：快速验证某份 JSON 在播放器中的效果、调试 SWF 与 Ruffle 兼容性、或给他人一个「只播不编」的演示入口。
 
-## 可编辑的 Flash UI
+## Flash 编译依赖
 
-底部控制栏和普通、SPT、双打、2v1、渔村状态面板的布局保存在 [battle-ui.fla](flash/src/_assets/battle-ui.fla)。用 Adobe Animate 2020 修改后，直接发布同目录的 `battle-ui.swf`，与原来的 `assets.fla` 使用方式相同。固定位置、组件嵌套、镜像和遮罩由 FLA 维护，AS 按实例名绑定元件。
+**Foundation → Battle Resource → Battle UI → 播放器**。Animate 将 Foundation 和 Battle Resource 设置为 External。播放器链接三份 SWC，公共类只打包一次。
 
-设置 `AIR_SDK_HOME` 后运行 `bash flash/build.sh`，更新正式播放器、独立 Demo 和备用字体，并生成 `flash/out/FramePlayer.swf` 帧播放器。
+| 源码 | 编译产物 | 职责 |
+|---|---|---|
+| [flash/foundation/src](flash/foundation/src) | `foundation.swc` | 数据模型、枚举、事件、通用工具函数 |
+| [flash/resource/src](flash/resource/src) | `battle-resource.swc` | 资源解析、下载、预加载、请求队列、取消和缓存 |
+| [flash/ui/src](flash/ui/src) | `battle-ui.swc` | FLA 链接类、时间轴字段、显示逻辑和用户交互 |
+| [flash/src](flash/src) | 播放器 SWF | 战斗调度、动画编排和精灵表现适配 |
+
+设置 `AIR_SDK_HOME`，在仓库根目录执行：
+
+1. 首次打开 Animate 或单独运行 Flash 测试前，执行 `bash flash/resource/build.sh`。它会依次生成 `foundation.swc` 和 `battle-resource.swc`，这两份库不提交到 Git。
+2. 修改 UI 源码、元件或它引用的公共接口后，用 Animate 2020 打开 [battle-ui.fla](flash/ui/battle-ui.fla)，发布并提交同目录的 `battle-ui.swc`。两份外部依赖只链接 SWC，不引入其源码目录。
+3. `bash flash/build.sh` 自动重建 Foundation 和 Battle Resource，并编译正式播放器、Demo、备用字体和 `flash/out/FramePlayer.swf`。只需要帧播放器时用 `bash flash/build.sh --frame-only`。
+
+表现层分布在播放器和 Animate 组件库中。播放器决定展示时机、适配素材，组件库负责把数据填入时间轴元件并发出操作事件。
+
+- 操作栏：`UILayer` 在开战、回合变化或己方主精灵 PID 变化时通知操作栏回到技能首页。普通刷新保留面板及页码，列表缩短时收至最后一页。
+- 内嵌资源：`internal://元件名` 指向当前 SWF 应用域中的 `battle.skin.元件名`。`CacheUtils.loadItem("internal://UI_PetTypeIcon_1", callback)` 按需查找导出类，逐次创建独立实例。新增元件只需在 Animate 中以 `battle.skin.元件名` 导出，无需维护列表。
+- 状态栏变体：在 Animate 的元件链接属性里指定单独的导出类名（`animation.status.skins.*`）及实际基类（如 `animation.status.NormalFighterStatusBar`），由 Animate 生成子类。只有声明字段或实现行为的元件才保留 AS 源文件。
+- 精灵：`CacheUtils.preloadPet` 预热素材，`CacheUtils.loadPet` 交付独立实例，`PetModel.fromAsset` 将 S2、S1 和图片装配成统一的精灵模型。`PetActionPlayer` 适配动作标签、原生命中和打击帧，`MovePlayer` 编排连击、受击、音效和伤害表现。
+
+播放器整库链接 UI，避免按需链接重复生成时间轴元件。只有字体使用 Embed。
+
+### IntelliJ IDEA 构建
+
+**用 IDEA 单独打开 [flash/](flash/)，仓库根目录留给 WebStorm。** 下文路径均相对 `flash/`。四个模块及库定义由 Git 共享，个人工作区和 SDK 安装路径保留在本机。
+
+1. 启用 Flash/Flex 插件，在 `File → Project Structure → SDKs` 中以 Flex SDK 类型添加 AIR SDK。四个模块引用的 SDK 名称为 `AIRSDK_50.2.5.1`。
+2. 在 `Project Structure → Modules` 确认下表四个模块都已加载。若之前打开的是单模块工程，重新打开 `flash/` 并加载磁盘上的配置。
+3. 首次执行 **Build → Rebuild Project**。日常修改基础库、资源库或播放器源码后按 **Ctrl+F9**，IDEA 按依赖关系构建，最终输出 `out/production/flash/FramePlayer.swf`。
+
+| 模块 | 源码根目录 | 构建方式 | 产物 |
+|---|---|---|---|
+| [foundation](flash/foundation/foundation.iml) | `foundation/src` | IDEA 编译基础库 | `out/production/foundation/foundation.swc` |
+| [battle-resource](flash/resource/battle-resource.iml) | `resource/src` | IDEA 编译资源库，Foundation 为 External | `out/production/battle-resource/battle-resource.swc` |
+| [battle-ui](flash/ui/battle-ui.iml) | `ui/src` | IDEA 勾选 Skip compilation，Animate 发布 | `ui/battle-ui.swc` |
+| [flash](flash/flash.iml) | `src` | IDEA 编译播放器，入口为 `FramePlayer` | `out/production/flash/FramePlayer.swf` |
+
+**源码导航**：四个 `src` 分别属于自己的模块。用 Ctrl+B 查看手写类的定义。只有 Animate 生成的元件类（如 `battle.skin.UI_NumberHp0`）没有对应的手写源码，UI 模块通过 External 引用发布库来识别这些符号。
+
+**修改 UI 后**：如果公共接口也有变化，在 `flash/` 下设置 `AIR_SDK_HOME` 并运行 `bash resource/build.sh`，更新 Animate 引用的 `foundation/foundation.swc` 和 `resource/battle-resource.swc`。用 Animate 的 **Default** 配置重新发布 `ui/battle-ui.swc`，再回 IDEA 构建播放器。只修改播放器、基础库或资源库的内部实现时，直接 Ctrl+F9 即可。
+
+**链接方式**：播放器对两个基础模块使用 Merged，对 `ui/battle-ui.swc` 使用 **Include**，保证 `internal://` 按名称查找的元件保留在播放器中。IDEA 编译的三个模块都使用 `-single-thread=true`。
+
+**可选的本机脚本入口**：在 `Run → Edit Configurations` 添加 Shell Script，工作目录为 `$PROJECT_DIR$`，解释器选择 Git Bash 的 `bin/bash.exe`，环境变量 `AIR_SDK_HOME` 填 SDK 根目录。下表的配置复用仓库脚本，适合更新依赖或构建发布文件。
+
+| 名称 | Script path | Script options | 输出 |
+|---|---|---|---|
+| Build Libraries | `$PROJECT_DIR$/resource/build.sh` | 留空 | 两份基础 SWC |
+| Build FramePlayer | `$PROJECT_DIR$/build.sh` | `--frame-only` | `out/FramePlayer.swf` |
+| Build Flash | `$PROJECT_DIR$/build.sh` | 留空 | 帧播放器、网页播放器、Demo、备用字体 |
+
+### Animate 独立预览
+
+打开 [battle-ui.fla](flash/ui/battle-ui.fla)，在「文件 → 发布设置」里切换配置：
+
+- **Preview**：合并依赖，按 Ctrl+Enter 测试影片。用主键盘 1–5 依次切换普通、SPT、双打、双打对单、渔村，按空格切换左侧主精灵的血量和怒气。样例数据在 [BattlePreview.as](flash/ui/preview/BattlePreview.as)，头像使用内嵌图标，方便离线预览。发布输出为 `flash/out/battle-preview.swf`。
+- **Default**：正式发布前切回此配置，使用 External 链接并输出 `flash/ui/battle-ui.swc`。预览类只在 Preview 中使用。
+
+独立测试宿主也可以链接三份 SWC 和 `flash/lib/greensock-taomee.swc`，直接创建 FLA 绑定的具体元件（如 `animation.status.skins.NormalLeftFighter`），调用 `initData(pet, true)`。无需创建 `FramePlayer` 或逐个注册图标。
+
+CI 归档三份 SWC。SNAPSHOT 使用同一个构建入口，服务器只需要部署最终的帧播放器。
 
 ### SNAPSHOT 自动发布
 
@@ -166,7 +226,7 @@ fight-ui/
 
 Release 标题包含北京时间和短提交号，标签包含 UTC 时间、提交号和运行编号，历史快照会保留。发布说明汇总上次已发布且属于当前提交历史的 SNAPSHOT 之后的提交标题和作者；首次发布包含全部提交，重复构建会标明没有新增提交。
 
-工作流使用 Windows、Java 17 和 AIR SDK 50.0.1.1，并通过 SDK 安装 Action 接受 AIR SDK 许可协议。发布使用自带的 `GITHUB_TOKEN`（`contents: write`），无需配置额外 Secret。FLA 仍需用 Adobe Animate 发布为仓库中的 SWF 后提交。
+工作流使用 Windows、Java 17 和 AIR SDK 50.0.1.1，并通过 SDK 安装 Action 接受 AIR SDK 许可协议。发布使用自带的 `GITHUB_TOKEN`（`contents: write`），无需配置额外 Secret。FLA 需用 Adobe Animate 发布为 `flash/ui/battle-ui.swc` 后提交。
 
 ## 开发说明
 

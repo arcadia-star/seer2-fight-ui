@@ -1,11 +1,17 @@
 package animation.pet {
 import animation.ext.ImgPet;
 import animation.ext.S1Pet;
+
+import data.pet.MoveData;
+
 import enums.FighterActionType;
-import ui.PetFallback;
+
 import flash.display.MovieClip;
 import flash.events.Event;
 import flash.utils.getTimer;
+
+import ui.PetFallback;
+
 import utils.Utils;
 
 // 一个模型只驱动一个动作。外层选择标签，内层片段提供实际播放进度。
@@ -16,6 +22,7 @@ public class PetActionPlayer {
     private var action:MovieClip;
     private var complete:Function;
     private var update:Function;
+    private var nativeHit:Function;
     private var resumeHurt:Boolean;
     private var holdLast:Boolean;
     private var loopIdle:Boolean;
@@ -71,6 +78,7 @@ public class PetActionPlayer {
         if (!label) return;
         label = resolveLabel(label);
         if (pet is ImgPet) {
+            detachHit();
             ImgPet(pet).setPose(label);
             return;
         }
@@ -95,17 +103,58 @@ public class PetActionPlayer {
         begin(resolveLabel(label), done, null, true, false);
     }
 
+    public function hasAction(label:String):Boolean {
+        return Utils.hasLabel(pet, label);
+    }
+
+    internal function playAttack(label:String, move:MoveData, hit:Function, progress:Function, done:Function):void {
+        var watch:Boolean = move.hits[0].frame == 0 && !(pet is PetFallback);
+        if (pet is ImgPet) ImgPet(pet).prepareAttack(move.hits, !move.effectUrl, move.miss > 0);
+        begin(resolveLabel(label), done, watch ? null : progress, false, watch, watch ? hit : null);
+    }
+
+    internal function hitFrame(points:Array, index:int, total:int):int {
+        if (pet is ImgPet) return ImgPet(pet).mappedHitFrame(points, index);
+        if (pet is PetFallback) {
+            return points.length == 1 ? PetFallback(pet).hitFrame(total)
+                : Math.ceil((index + 1) * total / (points.length + 1));
+        }
+        return points[index].frame;
+    }
+
+    internal function pulseImpact():void {
+        if (pet is ImgPet) ImgPet(pet).pulseImpact();
+    }
+
+    private function onHit(event:Event):void {
+        var hit:Function = nativeHit;
+        detachHit();
+        stopStepping();
+        hit();
+    }
+
+    private function detachHit():void {
+        pet.removeEventListener("hit", onHit);
+        nativeHit = null;
+    }
+
     public function stopStepping():void {
         stepping = false;
     }
 
     private function begin(label:String, done:Function, onProgress:Function,
-                           hurt:Boolean, watchHit:Boolean):void {
+                           hurt:Boolean, watchHit:Boolean, hit:Function = null):void {
+        // 图片动作在 playAction 内消费预设后再取消上个动作。
+        if (pet is ImgPet) detachHit();
+        else cancel();
+        if (hit != null) {
+            nativeHit = hit;
+            pet.addEventListener("hit", onHit);
+        }
         if (pet is ImgPet) {
             ImgPet(pet).playAction(label, done, onProgress);
             return;
         }
-        cancel();
         complete = done;
         update = onProgress;
         resumeHurt = hurt;
@@ -253,13 +302,15 @@ public class PetActionPlayer {
         return true;
     }
 
+    public static function stopClip(clip:MovieClip):void {
+        if (clip is S1Pet) S1Pet(clip).cancelAction();
+        else if (clip is ImgPet) ImgPet(clip).cancelAction();
+    }
+
     public function cancel():void {
-        if (pet is ImgPet) {
-            ImgPet(pet).cancelAction();
-            return;
-        }
+        detachHit();
+        stopClip(pet);
         pet.removeEventListener(Event.EXIT_FRAME, onReady);
-        if (pet is S1Pet) S1Pet(pet).cancelAction();
         if (action) {
             action.removeEventListener(Event.ENTER_FRAME, onFrame);
             if (activeTime) action.stop();
@@ -283,7 +334,7 @@ public class PetActionPlayer {
     }
 
     private function resolveLabel(label:String):String {
-        if (Utils.hasLabel(pet, label)) return label;
+        if (hasAction(label)) return label;
         if (FighterActionType.atk().indexOf(label) >= 0) return FighterActionType.ATK_PHY;
         if (FighterActionType.hurt().indexOf(label) >= 0) return FighterActionType.UNDER_ATK;
         return FighterActionType.IDLE;

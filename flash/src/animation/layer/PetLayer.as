@@ -1,8 +1,7 @@
 package animation.layer {
 import animation.event.Events;
-import animation.ext.ImgPet;
-import animation.ext.S1Pet;
 import animation.pet.MovePlayer;
+import animation.pet.PetActionPlayer;
 import animation.pet.PetModel;
 
 import com.greensock.TweenLite;
@@ -19,13 +18,12 @@ import enums.FightPosition;
 import enums.FightSide;
 import enums.FighterActionType;
 
+import flash.display.DisplayObject;
 import flash.display.MovieClip;
 import flash.display.Sprite;
-import flash.events.Event;
 import flash.events.ErrorEvent;
 import flash.utils.setTimeout;
 
-import ui.PetFallback;
 import utils.CacheUtils;
 import utils.Utils;
 import utils.an.DisplayUtil;
@@ -209,8 +207,7 @@ public class PetLayer extends Sprite {
 
     private static function retire(clip:MovieClip):void {
         TweenLite.killTweensOf(clip);
-        if (clip is S1Pet) S1Pet(clip).cancelAction();
-        else if (clip is ImgPet) ImgPet(clip).cancelAction();
+        PetActionPlayer.stopClip(clip);
         // PPAPI 在换宠、退场时调用原生 stopAllMovieClips 会崩溃。
         DisplayUtil.stopAllMovieClip(clip);
         if (clip.parent) clip.parent.removeChild(clip);
@@ -229,17 +226,21 @@ public class PetLayer extends Sprite {
         }
 
         var version:int = _version;
+        var url:String = petData.petSwf;
         if (missing) {
-            show(new PetFallback());
+            show(PetModel.missing(url));
             return;
         }
-        var cancel:Function = CacheUtils.loadPet(petData.petSwf, show, 0, function(error:ErrorEvent):void {
+        var cancel:Function = CacheUtils.loadPet(url, function (asset:DisplayObject, s1:Boolean):void {
+            show(PetModel.fromAsset(url, asset, s1));
+        }, function (error:ErrorEvent):void {
             dispatchEvent(Events.resourceWarning("精灵加载失败，使用默认精灵", error));
-            show(new PetFallback());
+            show(PetModel.missing(url));
         });
         if (cancel != null) _requests.push(cancel);
 
-        function show(pet:MovieClip):void {
+        function show(model:PetModel):void {
+            var pet:MovieClip = model.clip;
             if (version !== _version) {
                 retire(pet);
                 return;
@@ -249,8 +250,8 @@ public class PetLayer extends Sprite {
                 if (!pet.parent) retire(pet);
             });
             if (change === ChangeData.REPLACE) {
-                replacePet(fighter, petData, pet, done, notify);
-            } else if (change === ChangeData.MORPH && fighter.model && Utils.hasLabel(fighter.model.clip, FighterActionType.CHANGE_STATUS)) {
+                replacePet(fighter, petData, model, done, notify);
+            } else if (change === ChangeData.MORPH && fighter.model && fighter.model.player.hasAction(FighterActionType.CHANGE_STATUS)) {
                 setChildIndex(fighter.slot, numChildren - 1);
                 fighter.model.player.play(FighterActionType.CHANGE_STATUS, ifCurrent(swap));
             } else {
@@ -259,23 +260,25 @@ public class PetLayer extends Sprite {
 
             function swap():void {
                 clearPet(fighter);
-                placePet(fighter, pet, petData.petSwf);
+                placePet(fighter, model);
                 fighter.model.player.setPose(petData.pose);
                 done();
             }
         }
     }
 
-    private function placePet(fighter:FightPet, pet:MovieClip, url:String):void {
+    private function placePet(fighter:FightPet, model:PetModel):void {
+        var pet:MovieClip = model.clip;
         fighter.slot.addChild(pet);
         pet.x = fighter.x;
         pet.y = fighter.y;
         pet.scaleX = fighter.scaleX;
         pet.scaleY = fighter.scaleY;
-        fighter.model = new PetModel(url, pet, _timeDriven);
+        model.player.timeDriven = _timeDriven;
+        fighter.model = model;
     }
 
-    private function replacePet(fighter:FightPet, petData:PetData, pet:MovieClip, done:Function, notify:Function):void {
+    private function replacePet(fighter:FightPet, petData:PetData, model:PetModel, done:Function, notify:Function):void {
         var version:int = _version;
         var left:Boolean = fighter.side === FightSide.LEFT;
         var hasPrevious:Boolean = fighter.model != null;
@@ -308,11 +311,10 @@ public class PetLayer extends Sprite {
         function onEnter():void {
             if (version !== _version) return;
             if (left) soundLayer.playPetSound(petData.petSound);
-            placePet(fighter, pet, petData.petSwf);
+            placePet(fighter, model);
             // 模型上场时刷新面板，动画播完后才允许下一次操作。
             if (notify != null) notify(Events.framePetEnter());
-            if (!left && Utils.hasLabel(pet, FighterActionType.PRESENT)) {
-                var model:PetModel = fighter.model;
+            if (!left && model.player.hasAction(FighterActionType.PRESENT)) {
                 model.player.play(FighterActionType.PRESENT, function ():void {
                     model.player.setPose(petData.pose);
                     finishRight();

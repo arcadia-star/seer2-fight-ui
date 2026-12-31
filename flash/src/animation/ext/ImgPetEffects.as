@@ -1,4 +1,5 @@
 package animation.ext {
+import battle.skin.*;
 import enums.FighterActionType;
 import flash.display.DisplayObject;
 import flash.display.MovieClip;
@@ -8,8 +9,7 @@ import utils.an.DisplayUtil;
 
 // 复用已内嵌的 UI_ImgPet0 动作特效，只同步视觉帧，不参与命中和结束判定。
 public class ImgPetEffects extends Sprite {
-    [Embed(source="/_assets/assets.swf", symbol="UI_ImgPet0")]
-    private static var EffectTimeline:Class;
+    private static const EffectTimeline:Class = battle.skin.UI_ImgPet0;
 
     private var timeline:MovieClip;
     private var action:MovieClip;

@@ -8,8 +8,8 @@ import data.pet.PetData;
 
 import flash.display.Shape;
 import flash.display.Sprite;
-import flash.events.Event;
 import flash.events.ErrorEvent;
+import flash.events.Event;
 
 import ui.end.UI_ScreenCover;
 
@@ -50,7 +50,7 @@ public class FaceLayer extends Sprite {
             else bar.updateProgress(int(100 * (active.length - remaining) / active.length));
         }
         function preload(url:String):void {
-            var cancel:Function = CacheUtils.preloadPet(url, ready, function(error:ErrorEvent):void {
+            var cancel:Function = CacheUtils.preloadPet(url, ready, function (error:ErrorEvent):void {
                 if (bar !== _loadingBar) return;
                 frame.start.missingPets[url] = true;
                 dispatchEvent(Events.resourceWarning("首发精灵加载失败，使用默认精灵", error));

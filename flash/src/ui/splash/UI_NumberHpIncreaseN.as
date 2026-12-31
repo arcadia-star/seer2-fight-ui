@@ -1,58 +1,15 @@
 package ui.splash {
+import battle.skin.*;
+
 public class UI_NumberHpIncreaseN {
-    [Embed(source="/_assets/assets.swf", symbol="UI_NumberHpIncrease0")]
-    public static var UI_NumberHpIncrease0:Class;
-    [Embed(source="/_assets/assets.swf", symbol="UI_NumberHpIncrease1")]
-    public static var UI_NumberHpIncrease1:Class;
-    [Embed(source="/_assets/assets.swf", symbol="UI_NumberHpIncrease2")]
-    public static var UI_NumberHpIncrease2:Class;
-    [Embed(source="/_assets/assets.swf", symbol="UI_NumberHpIncrease3")]
-    public static var UI_NumberHpIncrease3:Class;
-    [Embed(source="/_assets/assets.swf", symbol="UI_NumberHpIncrease4")]
-    public static var UI_NumberHpIncrease4:Class;
-    [Embed(source="/_assets/assets.swf", symbol="UI_NumberHpIncrease5")]
-    public static var UI_NumberHpIncrease5:Class;
-    [Embed(source="/_assets/assets.swf", symbol="UI_NumberHpIncrease6")]
-    public static var UI_NumberHpIncrease6:Class;
-    [Embed(source="/_assets/assets.swf", symbol="UI_NumberHpIncrease7")]
-    public static var UI_NumberHpIncrease7:Class;
-    [Embed(source="/_assets/assets.swf", symbol="UI_NumberHpIncrease8")]
-    public static var UI_NumberHpIncrease8:Class;
-    [Embed(source="/_assets/assets.swf", symbol="UI_NumberHpIncrease9")]
-    public static var UI_NumberHpIncrease9:Class;
+    private static const symbols:Vector.<Class> = new <Class>[
+        UI_NumberHpIncrease0, UI_NumberHpIncrease1, UI_NumberHpIncrease2, UI_NumberHpIncrease3,
+        UI_NumberHpIncrease4, UI_NumberHpIncrease5, UI_NumberHpIncrease6, UI_NumberHpIncrease7,
+        UI_NumberHpIncrease8, UI_NumberHpIncrease9
+    ];
 
     public static function find(idx:int):Class {
-        if (idx == 0) {
-            return UI_NumberHpIncrease0;
-        }
-        if (idx == 1) {
-            return UI_NumberHpIncrease1;
-        }
-        if (idx == 2) {
-            return UI_NumberHpIncrease2;
-        }
-        if (idx == 3) {
-            return UI_NumberHpIncrease3;
-        }
-        if (idx == 4) {
-            return UI_NumberHpIncrease4;
-        }
-        if (idx == 5) {
-            return UI_NumberHpIncrease5;
-        }
-        if (idx == 6) {
-            return UI_NumberHpIncrease6;
-        }
-        if (idx == 7) {
-            return UI_NumberHpIncrease7;
-        }
-        if (idx == 8) {
-            return UI_NumberHpIncrease8;
-        }
-        if (idx == 9) {
-            return UI_NumberHpIncrease9;
-        }
-        return UI_NumberHpIncrease0;
+        return idx >= 0 && idx < symbols.length ? symbols[idx] : symbols[0];
     }
 }
 }

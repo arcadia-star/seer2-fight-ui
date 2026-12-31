@@ -28,7 +28,7 @@ public class SoundLayer extends EventDispatcher {
         if (currentSkillSound) currentSkillSound.stop();
         currentSkillSound = null;
         if (!url) return;
-        cancelSkill = CacheUtils.loadSkillSound(url, function(sound:Sound):void {
+        cancelSkill = CacheUtils.loadSound(url, function(sound:Sound):void {
             cancelSkill = null;
             currentSkillSound = sound.play();
         }, function(error:ErrorEvent):void {
@@ -43,7 +43,7 @@ public class SoundLayer extends EventDispatcher {
         if (currentPetSound) currentPetSound.stop();
         currentPetSound = null;
         if (!url) return;
-        cancelPet = CacheUtils.loadPetSound(url, function(sound:Sound):void {
+        cancelPet = CacheUtils.loadSound(url, function(sound:Sound):void {
             cancelPet = null;
             currentPetSound = sound.play();
         }, function(error:ErrorEvent):void {
@@ -58,7 +58,7 @@ public class SoundLayer extends EventDispatcher {
         clearMapSound();
         if (!url) return;
         currentMapSoundUrl = url;
-        cancelMap = CacheUtils.loadMapSound(url, play, function(error:ErrorEvent):void {
+        cancelMap = CacheUtils.loadSound(url, play, function(error:ErrorEvent):void {
             play(new MapSound0());
             dispatchEvent(Events.resourceWarning("背景音乐加载失败，使用默认音乐", error));
         });
