@@ -16,6 +16,7 @@ public class PetModel {
 
     public static function fromAsset(url:String, asset:DisplayObject, s1:Boolean):PetModel {
         if (asset is Bitmap) return new PetModel(url, new ImgPet(Bitmap(asset)));
+        if (!(asset is MovieClip)) return missing(url);
         var clip:MovieClip = MovieClip(asset);
         return new PetModel(url, s1 ? new S1Pet(clip) : clip);
     }

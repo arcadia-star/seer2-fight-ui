@@ -101,13 +101,63 @@ public class PetLayer extends Sprite {
         var left:Boolean = frame.move.side === FightSide.LEFT;
         var attacker:FightPet = fighters[left ? LEFT_MAIN : RIGHT_MAIN];
         var defender:FightPet = fighters[left ? RIGHT_MAIN : LEFT_MAIN];
+        var source:PetData = left ? frame.data.left.master : frame.data.right.master;
+        var target:PetData = left ? frame.data.right.master : frame.data.left.master;
         setChildIndex(defender.slot, numChildren - 2);
         setChildIndex(attacker.slot, numChildren - 1);
-        movePlayer = new MovePlayer(bgLayer, fgLayer, soundLayer);
+
+        prewarmMoveTarget(attacker, source);
+        prewarmMoveTarget(defender, target);
+
+        movePlayer = new MovePlayer(bgLayer, fgLayer, soundLayer, settleMoveFighter);
         movePlayer.play(frame, attacker, defender, notify, ifCurrent(function ():void {
             movePlayer = null;
             complete();
         }));
+    }
+
+    private static function needsMoveModelSwap(fighter:FightPet, petData:PetData):Boolean {
+        return Boolean(
+            petData &&
+            petData.position > 0 &&
+            petData.petSwf &&
+            (!fighter.model || fighter.model.url !== petData.petSwf)
+        );
+    }
+
+    private function prewarmMoveTarget(fighter:FightPet, petData:PetData):void {
+        if (!needsMoveModelSwap(fighter, petData)) return;
+        var cancel:Function = CacheUtils.preloadPet(petData.petSwf, null, function (error:ErrorEvent):void {
+        }, CacheUtils.ACTIVE);
+        if (cancel != null) _requests.push(cancel);
+    }
+
+    private function settleMoveFighter(fighter:FightPet, petData:PetData, done:Function):void {
+        if (!needsMoveModelSwap(fighter, petData)) {
+            if (fighter.model && petData) fighter.model.player.setPose(petData.pose);
+            done();
+            return;
+        }
+        var version:int = _version;
+        var url:String = petData.petSwf;
+        var cancel:Function = CacheUtils.loadPet(url, function (asset:DisplayObject, s1:Boolean):void {
+            applySwap(PetModel.fromAsset(url, asset, s1));
+        }, function (error:ErrorEvent):void {
+            dispatchEvent(Events.resourceWarning("精灵加载失败，使用默认精灵", error));
+            applySwap(PetModel.missing(url));
+        });
+        if (cancel != null) _requests.push(cancel);
+
+        function applySwap(model:PetModel):void {
+            if (version !== _version) {
+                retire(model.clip);
+                return;
+            }
+            clearPet(fighter);
+            placePet(fighter, model);
+            fighter.model.player.setPose(petData.pose);
+            done();
+        }
     }
 
     private function playEvent(frame:FrameData, complete:Function):void {

@@ -227,6 +227,51 @@ public class MoveAndFrameTests {
                 });
             });
         });
+
+        // 回归单帧 Move 内合体/变身原地换模与低怒气禁用态技能仍可点击派发 OperateEvent
+        t.add("FramePlayer/Move frame swaps morphed/fused attacker model in-place and allows clicking disabled skills", function (done:Function):void {
+            var fp:FramePlayer = new FramePlayer();
+            t.root.addChild(fp);
+            fp.updateAnimationMode(FramesData.ANIMATION_MODE_TIME);
+            fp.updateGlobalSound(0);
+            fp.updateMapSound(0);
+
+            var initArena:Object = offlineArenaObj(1);
+            initArena.left.pets[0].skills = [{
+                id: 10001, name: "怒气不足技能", power: 80, anger: 50,
+                category: "物理", typeIcon: "internal://UI_PetTypeIcon_1", tips: "", enable: false
+            }];
+            fp.playFrame(FrameData.from({data: initArena}), function ():void {
+                var operatedSkill:int = 0;
+                fp.addEventListener("operateEnd", function (e:Object):void {
+                    if (e.data) operatedSkill = e.data.skill;
+                });
+                var uiLayer:Object = fp.getChildAt(2);
+                uiLayer.controlPanel.skills.skill0.dispatchEvent(new flash.events.MouseEvent(flash.events.MouseEvent.CLICK, true, true));
+                if (operatedSkill !== 10001) {
+                    t.root.removeChild(fp);
+                    done("expected disabled skill click to dispatch 10001 (got " + operatedSkill + ")");
+                    return;
+                }
+
+                var fusedArena:Object = offlineArenaObj(1);
+                fusedArena.left.pets[0].pid = 104;
+                fusedArena.left.pets[0].name = "凯伊";
+                fusedArena.left.pets[0].petSwf = "/offline-fused-2999.swf";
+                var fuseMoveFrame:FrameData = FrameData.from({
+                    move: {
+                        side: FightSide.LEFT, skill: "雷鸣炎破斩", category: "合体",
+                        critical: 0, miss: 0, rate: 100, soundUrl: "", effectUrl: "",
+                        hits: [{frame: 0, damages: [227]}]
+                    },
+                    data: fusedArena
+                });
+                fp.playFrame(fuseMoveFrame, function ():void {
+                    t.root.removeChild(fp);
+                    done();
+                });
+            });
+        });
     }
 
     private static function createMoveEnv(t:TestRunner, leftClip:MovieClip, rightClip:MovieClip, timeDriven:Boolean):Object {

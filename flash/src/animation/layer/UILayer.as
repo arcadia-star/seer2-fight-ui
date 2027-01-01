@@ -1,5 +1,7 @@
 package animation.layer {
+import animation.event.OperateEvent;
 import animation.hub.FightControlPanel;
+import animation.hub.SkillPanel;
 import animation.status.Double2v1FightStatusPanel;
 import animation.status.DoubleFightStatusPanel;
 import animation.status.FightStatusPanel;
@@ -9,8 +11,11 @@ import animation.status.YuCunFightStatusPanel;
 import data.pet.ArenaData;
 import data.pet.FrameData;
 import data.pet.MoveData;
+import data.pet.SkillData;
 
+import flash.display.MovieClip;
 import flash.display.Sprite;
+import flash.events.MouseEvent;
 
 import utils.an.DisplayUtil;
 
@@ -29,6 +34,34 @@ public class UILayer extends Sprite {
         this._statusPanel = new FightStatusPanel();
         addChild(_controlPanel);
         addChild(_statusPanel);
+        bindDisabledSkillClicks();
+    }
+
+    private function bindDisabledSkillClicks():void {
+        var sp:SkillPanel = this._controlPanel.skills;
+        var buttons:Array = [sp.skill0, sp.skill1, sp.skill2, sp.skill3, sp.superSkill];
+        for each (var sb:MovieClip in buttons) {
+            sb.addEventListener(MouseEvent.CLICK, function (event:MouseEvent):void {
+                var targetObj:Object = event.currentTarget;
+                var sk:SkillData = targetObj && ("skill" in targetObj) ? targetObj.skill() as SkillData : null;
+                if (sk && !sk.enable) {
+                    sp.hideTip();
+                    sp.dispatchEvent(OperateEvent.skill(sk.id));
+                }
+            });
+        }
+        var refreshCursor:Function = function (event:MouseEvent):void {
+            enableSkillCursors();
+        };
+        sp.prev.addEventListener(MouseEvent.CLICK, refreshCursor);
+        sp.next.addEventListener(MouseEvent.CLICK, refreshCursor);
+    }
+
+    private function enableSkillCursors():void {
+        var sp:SkillPanel = this._controlPanel.skills;
+        for each (var sb:MovieClip in [sp.skill0, sp.skill1, sp.skill2, sp.skill3, sp.superSkill]) {
+            if (sb) sb.buttonMode = sb.useHandCursor = true;
+        }
     }
 
     public function initData(arenaData:ArenaData, smooth:int, start:Boolean = false):void {
@@ -37,6 +70,7 @@ public class UILayer extends Sprite {
         _masterPid = arenaData.left.master.pid;
         this._arenaData = arenaData;
         this._controlPanel.initData(arenaData.left, reset);
+        enableSkillCursors();
         this._statusPanel.initData(arenaData, smooth == FrameData.SMOOTH_TRUE);
     }
 
