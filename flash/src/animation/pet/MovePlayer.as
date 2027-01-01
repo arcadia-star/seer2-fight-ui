@@ -25,6 +25,7 @@ public class MovePlayer {
     private var bgLayer:BackLayer;
     private var fgLayer:FrontLayer;
     private var soundLayer:SoundLayer;
+    private var settleFighter:Function;
     private var attacker:FightPet;
     private var defender:FightPet;
     private var source:PetData;
@@ -41,10 +42,11 @@ public class MovePlayer {
     private var cancelled:Boolean;
     private const timers:Array = [];
 
-    public function MovePlayer(bg:BackLayer, fg:FrontLayer, sound:SoundLayer) {
+    public function MovePlayer(bg:BackLayer, fg:FrontLayer, sound:SoundLayer, settleFighter:Function = null) {
         bgLayer = bg;
         fgLayer = fg;
         soundLayer = sound;
+        this.settleFighter = settleFighter;
     }
 
     public function play(frame:FrameData, attacker:FightPet, defender:FightPet,
@@ -90,8 +92,7 @@ public class MovePlayer {
         // 单点模型没有派发原生命中事件时，沿用收招命中的规则。
         if (nextHit == 0) onNativeHit();
         if (cancelled) return;
-        attacker.model.player.setPose(source.pose);
-        partDone();
+        settle(attacker, source, partDone);
     }
 
     private function playPoint(damages:Array):void {
@@ -118,8 +119,8 @@ public class MovePlayer {
 
         if (label === FighterActionType.ATK_BUF && move.miss <= 0) {
             first = false;
-            defender.model.player.setPose(target.pose);
-            if (!remaining) partDone();
+            if (!remaining) settle(defender, target, partDone);
+            else defender.model.player.setPose(target.pose);
             return;
         }
 
@@ -132,8 +133,19 @@ public class MovePlayer {
 
     private function finishHurt():void {
         if (cancelled) return;
-        defender.model.player.setPose(target.pose);
-        if (!remaining) partDone();
+        if (!remaining) settle(defender, target, partDone);
+        else defender.model.player.setPose(target.pose);
+    }
+
+    private function settle(fighter:FightPet, petData:PetData, done:Function):void {
+        if (settleFighter != null) {
+            settleFighter(fighter, petData, function ():void {
+                if (!cancelled) done();
+            });
+        } else {
+            fighter.model.player.setPose(petData.pose);
+            done();
+        }
     }
 
     private function partDone():void {
