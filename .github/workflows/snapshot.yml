@@ -40,7 +40,7 @@ jobs:
       # AIR_HOME is exported by this action; build.sh expects AIR_SDK_HOME.
       - uses: joshtynjala/setup-adobe-air-action@v2
         with:
-          air-version: '51.5.1.3'
+          air-version: '50.2.5.1'
           accept-license: true
 
       - name: Build Foundation, battle-resource and SNAPSHOT players
