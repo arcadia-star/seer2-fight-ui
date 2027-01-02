@@ -226,7 +226,7 @@ CI 归档三份 SWC。SNAPSHOT 使用同一个构建入口，服务器只需要�
 
 Release 标题包含北京时间和短提交号，标签包含 UTC 时间、提交号和运行编号，历史快照会保留。发布说明汇总上次已发布且属于当前提交历史的 SNAPSHOT 之后的提交标题和作者；首次发布包含全部提交，重复构建会标明没有新增提交。
 
-工作流使用 Windows、Java 17 和 AIR SDK 50.0.1.1，并通过 SDK 安装 Action 接受 AIR SDK 许可协议。发布使用自带的 `GITHUB_TOKEN`（`contents: write`），无需配置额外 Secret。FLA 需用 Adobe Animate 发布为 `flash/ui/battle-ui.swc` 后提交。
+工作流使用 Windows、Java 17 和 AIR SDK 51.5.1.3，并通过 SDK 安装 Action 接受 AIR SDK 许可协议。发布使用自带的 `GITHUB_TOKEN`（`contents: write`），无需配置额外 Secret。FLA 需用 Adobe Animate 发布为 `flash/ui/battle-ui.swc` 后提交。
 
 ## 开发说明
 

@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchBrowser, readJsonBody, safeRmDir, serveFile } from './_browser.mjs';
+import { verifySwfFile } from './verify-swf.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ruffleDir = path.join(repoRoot, 'node_modules', '@ukuq', 'ruffle');
@@ -52,10 +53,14 @@ function findJava() {
 function compileTestSuite(airSdk, outSwf) {
     const javaBin = findJava();
     const args = [
+        '-Xms512m',
+        '-Xmx1024m',
+        '-XX:SoftRefLRUPolicyMSPerMB=1000000',
         '-XX:ActiveProcessorCount=1',
         `-Dflexlib=${path.join(airSdk, 'frameworks')}`,
         '-jar',
         path.join(airSdk, 'lib', 'mxmlc-cli.jar'),
+        '-single-thread=true',
         '+configname=flex',
         '-target-player=32',
         '-source-path',
@@ -159,6 +164,11 @@ async function main() {
     try {
         const airSdk = findAirSdk();
         compileTestSuite(airSdk, swfPath);
+        verifySwfFile(swfPath, {
+            label: 'FlashTestSuite.swf',
+            expectedMainClass: 'FlashTestSuite',
+            requireUiSymbols: true,
+        });
 
         const runtimeErrors = [];
         let resolveDone;
