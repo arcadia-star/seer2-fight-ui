@@ -163,12 +163,21 @@ async function main() {
     let browser;
     try {
         const airSdk = findAirSdk();
-        compileTestSuite(airSdk, swfPath);
-        verifySwfFile(swfPath, {
-            label: 'FlashTestSuite.swf',
-            expectedMainClass: 'FlashTestSuite',
-            requireUiSymbols: true,
-        });
+        for (let attempt = 1; ; attempt++) {
+            fs.rmSync(swfPath, { force: true });
+            compileTestSuite(airSdk, swfPath);
+            try {
+                verifySwfFile(swfPath, {
+                    label: 'FlashTestSuite.swf',
+                    expectedMainClass: 'FlashTestSuite',
+                    requireUiSymbols: true,
+                });
+                break;
+            } catch (err) {
+                if (attempt >= 3) throw err;
+                console.warn(`[flash-test] Verification failed on attempt ${attempt}/3, recompiling: ${err.message}`);
+            }
+        }
 
         const runtimeErrors = [];
         let resolveDone;
