@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import zlib from 'node:zlib';
+import { decompressSwf, verifySwfBuffer, verifySwfFile } from './verify-swf.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -92,14 +94,52 @@ test('BuildVersion.as preserves CI replacement placeholder', () => {
     assert.match(content, /"#BuildVersion#"/, 'BuildVersion.as must retain #BuildVersion# placeholder for snapshot CI');
 });
 
-test('published SWF files exist and have valid SWF magic headers', () => {
-    const swfs = ['public/FightPlayer.swf', 'public/demo/DemoPlayer.swf', 'public/FallbackFont.swf'];
-    for (const rel of swfs) {
-        const buf = fs.readFileSync(path.join(repoRoot, rel));
-        assert.ok(buf.length > 100, `${rel} is unexpectedly small (${buf.length} bytes)`);
-        const magic = buf.subarray(0, 3).toString('ascii');
-        assert.ok(['FWS', 'CWS', 'ZWS'].includes(magic), `${rel} has invalid SWF magic: ${magic}`);
+test('published SWF files pass structural, ABC and timeline SymbolClass binding verification', () => {
+    const targets = [
+        { rel: 'public/FightPlayer.swf', main: 'FightPlayer', requireUi: true },
+        { rel: 'public/demo/DemoPlayer.swf', main: 'DemoPlayer', requireUi: true },
+        { rel: 'public/FallbackFont.swf', main: 'fonts.FallbackFont', requireUi: false },
+    ];
+    if (fs.existsSync(path.join(repoRoot, 'flash', 'out', 'FramePlayer.swf'))) {
+        targets.push({ rel: 'flash/out/FramePlayer.swf', main: 'FramePlayer', requireUi: true });
     }
+    for (const t of targets) {
+        const info = verifySwfFile(path.join(repoRoot, t.rel), {
+            label: t.rel,
+            expectedMainClass: t.main,
+            requireUiSymbols: t.requireUi,
+        });
+        assert.equal(info.mainClass, t.main);
+    }
+});
+
+test('verifySwfBuffer detects orphaned timeline SymbolClass binding (Error #1034 regression)', () => {
+    const raw = fs.readFileSync(path.join(repoRoot, 'public', 'FightPlayer.swf'));
+    const { version, body } = decompressSwf(raw, 'FightPlayer.swf');
+    const mutatedBody = Buffer.from(body);
+
+    // Corrupt SymbolClass entry for NormalCapsuleBar by zeroing its CharacterID to an unbound sprite ID,
+    // reproducing the SWFCache duplicate-tag orphan bug that triggers TypeError: Error #1034 at runtime.
+    const needle = Buffer.from('animation.status.NormalCapsuleBar\0', 'utf8');
+    const symNameOffset = mutatedBody.lastIndexOf(needle);
+    assert.ok(symNameOffset > 2, 'expected NormalCapsuleBar in SymbolClass tag');
+    mutatedBody.writeUInt16LE(1, symNameOffset - 2); // Rebind NormalCapsuleBar away from #249 to shape #1
+
+    const header = Buffer.alloc(8);
+    header.write('CWS', 0, 'ascii');
+    header[3] = version;
+    header.writeUInt32LE(mutatedBody.length + 8, 4);
+    const corruptedSwf = Buffer.concat([header, zlib.deflateSync(mutatedBody)]);
+
+    assert.throws(
+        () =>
+            verifySwfBuffer(corruptedSwf, {
+                label: 'corrupted-FightPlayer.swf',
+                expectedMainClass: 'FightPlayer',
+                requireUiSymbols: true,
+            }),
+        /Timeline slot type mismatch \(Error #1034\).*NormalCapsuleBar/,
+    );
 });
 
 test('FlashTestSuite.as registers every *Tests.as class in tests/flash', () => {
